@@ -1,0 +1,33 @@
+<section class="formula-recently-viewed{% if section.settings.layout_style == 'carousel' %} formula-recently-viewed--carousel{% elsif section.settings.layout_style == 'compact' %} formula-recently-viewed--compact{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="--formula-recently-viewed-cols: {{ section.settings.columns | default: 4 }}; --formula-recently-viewed-cols-mobile: {{ section.settings.columns_mobile | default: 2 }}@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  <div class="formula-recently-viewed__grid" data-formula-recently-viewed data-limit="{{ section.settings.limit | default: 4 }}" data-card-style="{{ section.settings.card_style | default: 'minimal' }}"></div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Son Bakılanlar",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "grid",
+      "options": [
+        { "label": "Grid", "value": "grid" },
+        { "label": "Carousel", "value": "carousel" },
+        { "label": "Kompakt yatay satır", "value": "compact" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Son Baktıkların" },
+    { "type": "range", "id": "limit", "label": "Gösterilecek Ürün Sayısı", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Sütun Sayısı (masaüstü)", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns_mobile", "label": "Sütun Sayısı (mobil)", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "select", "id": "card_style", "label": "Kart Stili", "default": "minimal",
+      "options": [
+        { "label": "Minimal", "value": "minimal" },
+        { "label": "Çerçeveli", "value": "bordered" },
+        { "label": "Gölgeli", "value": "shadow" }
+      ]
+    },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Son Bakılanlar" }]
+}
+{% endschema %}

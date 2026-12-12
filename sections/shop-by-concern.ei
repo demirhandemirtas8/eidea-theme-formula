@@ -1,0 +1,47 @@
+<section class="formula-concerns@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  <div class="formula-concerns__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "concern" %}
+        <a class="formula-concern-card" href="{{ block.settings.url | default: '#' | escape }}">
+          <span class="formula-concern-card__icon" aria-hidden="true">{{ block.settings.icon | default: "◆" | escape }}</span>
+          <span class="formula-concern-card__label">{{ block.settings.label | default: "Kaygı" | escape }}</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Kaygıya Göre",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Kaygına göre keşfet" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "concern",
+      "name": "Kaygı",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Etiket", "default": "Kuruluk" },
+        { "type": "text", "id": "icon", "label": "Glif", "default": "◆" },
+        { "type": "url", "id": "url", "label": "URL", "default": "/collection" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [{
+    "name": "Formula Kaygıya Göre",
+    "blocks": [
+      { "type": "concern", "settings": { "label": "Kuruluk", "icon": "◆" } },
+      { "type": "concern", "settings": { "label": "Kızarıklık", "icon": "●" } },
+      { "type": "concern", "settings": { "label": "Yaşlanma Belirtileri", "icon": "▲" } },
+      { "type": "concern", "settings": { "label": "Lekeler", "icon": "◇" } },
+      { "type": "concern", "settings": { "label": "Gözenekler", "icon": "○" } },
+      { "type": "concern", "settings": { "label": "Donuk Görünüm", "icon": "△" } }
+    ]
+  }]
+}
+{% endschema %}

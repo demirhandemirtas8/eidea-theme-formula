@@ -1,0 +1,46 @@
+<section class="formula-before-after@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  <div class="formula-ba" style="--ba-pos: 50%; aspect-ratio: {{ section.settings.aspect_ratio | default: '4/3' }}">
+    <div class="formula-ba__layer formula-ba__layer--after">
+      {% if section.settings.after_image != blank %}
+        {%- assign formula_after_alt = section.settings.after_label | default: 'Sonra' -%}{{ section.settings.after_image | image_tag: formula_after_alt, '(max-width: 749px) 90vw, 50vw', false, '600,900,1200' }}
+      {% else %}
+        <div class="formula-ba__placeholder" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+    <div class="formula-ba__layer formula-ba__layer--before" style="clip-path: inset(0 calc(100% - var(--ba-pos)) 0 0)">
+      {% if section.settings.before_image != blank %}
+        {%- assign formula_before_alt = section.settings.before_label | default: 'Önce' -%}{{ section.settings.before_image | image_tag: formula_before_alt, '(max-width: 749px) 90vw, 50vw', false, '600,900,1200' }}
+      {% else %}
+        <div class="formula-ba__placeholder" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+    <div class="formula-ba__divider" style="left: var(--ba-pos)" aria-hidden="true"></div>
+    {% if section.settings.before_label != blank %}<span class="formula-ba__tag formula-ba__tag--before">{{ section.settings.before_label | escape }}</span>{% endif %}
+    {% if section.settings.after_label != blank %}<span class="formula-ba__tag formula-ba__tag--after">{{ section.settings.after_label | escape }}</span>{% endif %}
+    <input class="formula-ba__range" type="range" min="0" max="100" value="50" aria-label="Öncesi sonrası kaydırıcısı" oninput="this.closest('.formula-ba').style.setProperty('--ba-pos', this.value + '%')" />
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Öncesi / Sonrası",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Öncesi / Sonrası" },
+    { "type": "image_picker", "id": "before_image", "label": "Önce Görseli", "width": 1200, "height": 900 },
+    { "type": "text", "id": "before_label", "label": "Önce Etiketi", "default": "Önce" },
+    { "type": "image_picker", "id": "after_image", "label": "Sonra Görseli", "width": 1200, "height": 900 },
+    { "type": "text", "id": "after_label", "label": "Sonra Etiketi", "default": "Sonra" },
+    { "type": "select", "id": "aspect_ratio", "label": "Görsel Oranı", "default": "4/3",
+      "options": [
+        { "label": "Standart (4:3)", "value": "4/3" },
+        { "label": "Kare (1:1)", "value": "1/1" },
+        { "label": "Geniş (16:9)", "value": "16/9" }
+      ]
+    },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Öncesi / Sonrası" }]
+}
+{% endschema %}

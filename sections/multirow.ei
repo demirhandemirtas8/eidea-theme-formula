@@ -1,0 +1,66 @@
+<section class="formula-multirow@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  {% for block in section.blocks %}
+    {% if block.type == "row" %}
+      <div class="formula-multirow__row{% if block.settings.layout == 'image_right' %} formula-multirow__row--reverse{% endif %}">
+        <div class="formula-multirow__media" style="border-radius: {{ block.settings.image_shape | default: 18 }}px">
+          {% if block.settings.image != blank %}
+            {{ block.settings.image | image_tag: block.settings.title, '(max-width: 749px) 90vw, 50vw', false, '600,900,1200' }}
+          {% else %}
+            <div class="formula-multirow__placeholder" aria-hidden="true"></div>
+          {% endif %}
+        </div>
+        <div class="formula-multirow__copy">
+          {% if block.settings.eyebrow != blank %}<p class="formula-multirow__eyebrow">{{ block.settings.eyebrow | escape }}</p>{% endif %}
+          <h2 class="formula-multirow__title">{{ block.settings.title | default: "Başlık" | escape }}</h2>
+          {% if block.settings.body != blank %}<p class="formula-multirow__body">{{ block.settings.body | escape }}</p>{% endif %}
+          {% if block.settings.cta_label != blank %}<a class="formula-btn formula-btn--solid" href="{{ block.settings.cta_url | default: '/' | escape }}">{{ block.settings.cta_label | escape }}</a>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+</section>
+
+{% schema %}
+{
+  "name": "Formula Alternatif Sıra Vitrini",
+  "settings": [@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Satır",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Görsel", "width": 1500, "height": 1200 },
+        { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "" },
+        { "type": "text", "id": "title", "label": "Başlık", "default": "Başlık" },
+        { "type": "textarea", "id": "body", "label": "Metin", "default": "" },
+        { "type": "text", "id": "cta_label", "label": "Buton Metni (ops.)", "default": "" },
+        { "type": "url", "id": "cta_url", "label": "Buton Bağlantısı (ops.)", "default": "" },
+        { "type": "select", "id": "layout", "label": "Yerleşim", "default": "image_left",
+          "options": [
+            { "label": "Görsel solda", "value": "image_left" },
+            { "label": "Görsel sağda", "value": "image_right" }
+          ]
+        },
+        { "type": "select", "id": "image_shape", "label": "Görsel Şekli", "default": "18",
+          "options": [
+            { "label": "Köşeli", "value": "0" },
+            { "label": "Yumuşak", "value": "18" },
+            { "label": "Yuvarlak", "value": "32" },
+            { "label": "Oval", "value": "64" }
+          ]
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{
+    "name": "Formula Alternatif Sıra Vitrini",
+    "blocks": [
+      { "type": "row", "settings": { "eyebrow": "01", "title": "Temizle", "body": "Cildi kurutmadan, koruma bariyerine dokunmadan temizler.", "layout": "image_left" } },
+      { "type": "row", "settings": { "eyebrow": "02", "title": "Besle", "body": "Aktif oranları etikette — ne sürdüğünü tam olarak bilirsin.", "layout": "image_right" } },
+      { "type": "row", "settings": { "eyebrow": "03", "title": "Koru", "body": "Gün boyu koruma, gece boyu onarım.", "layout": "image_left" } }
+    ]
+  }]
+}
+{% endschema %}

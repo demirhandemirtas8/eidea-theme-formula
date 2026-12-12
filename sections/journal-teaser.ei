@@ -1,0 +1,65 @@
+<section class="formula-journal{% if section.settings.layout_style == 'featured' %} formula-journal--featured{% elsif section.settings.layout_style == 'carousel' %} formula-journal--carousel{% elsif section.settings.layout_style == 'compact' %} formula-journal--compact{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+    <a href="{{ section.settings.view_all_url | default: '/blog' | escape }}">{{ section.settings.view_all_label | default: "Tümünü Oku" | escape }}</a>
+  </div>
+  <div class="formula-journal__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "article" %}
+        <a class="formula-journal-card" href="{{ block.settings.url | default: '#' | escape }}">
+          <div class="formula-journal-card__media">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_tag: block.settings.title, '(max-width: 749px) 90vw, 45vw', false, '350,525,700' }}
+            {% else %}
+              <div class="formula-journal-card__placeholder" aria-hidden="true"></div>
+            {% endif %}
+          </div>
+          {% if block.settings.category != blank %}<p class="formula-journal-card__category">{{ block.settings.category | escape }}</p>{% endif %}
+          <p class="formula-journal-card__title">{{ block.settings.title | default: "Başlık" | escape }}</p>
+          {% if block.settings.excerpt != blank %}<p class="formula-journal-card__excerpt">{{ block.settings.excerpt | escape }}</p>{% endif %}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Dergi Vitrini",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "grid",
+      "options": [
+        { "label": "Eşit kart grid'i", "value": "grid" },
+        { "label": "Öne çıkan + küçükler", "value": "featured" },
+        { "label": "Carousel", "value": "carousel" },
+        { "label": "Kompakt liste", "value": "compact" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Dergi" },
+    { "type": "text", "id": "view_all_label", "label": "Tümünü Gör Metni", "default": "Tümünü Oku" },
+    { "type": "url", "id": "view_all_url", "label": "Tümünü Gör URL", "default": "/blog" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "article",
+      "name": "Yazı",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Görsel", "width": 1200, "height": 900 },
+        { "type": "text", "id": "category", "label": "Kategori (ops.)", "default": "Cilt Bakımı" },
+        { "type": "text", "id": "title", "label": "Başlık", "default": "Aktif İçerik Nedir, Nasıl Okunur?" },
+        { "type": "textarea", "id": "excerpt", "label": "Özet", "default": "Etikette gördüğün oranların ne anlama geldiğini açıklıyoruz." },
+        { "type": "url", "id": "url", "label": "Bağlantı", "default": "/blog" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{
+    "name": "Formula Dergi Vitrini",
+    "blocks": [
+      { "type": "article", "settings": { "category": "Cilt Bakımı", "title": "Aktif İçerik Nedir, Nasıl Okunur?", "excerpt": "Etikette gördüğün oranların ne anlama geldiğini açıklıyoruz." } },
+      { "type": "article", "settings": { "category": "Rutin", "title": "Sabah mı Akşam mı: Ne Zaman Ne Kullanılır?", "excerpt": "Aktiflerin doğru sırası ve zamanlaması." } },
+      { "type": "article", "settings": { "category": "Kaygılar", "title": "Kızarıklığa Karşı 3 Adımlık Yaklaşım", "excerpt": "Hassas ciltler için minimal ama etkili rutin." } }
+    ]
+  }]
+}
+{% endschema %}

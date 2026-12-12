@@ -1,0 +1,33 @@
+<section class="formula-video@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-video__media">
+    {% if section.settings.video_url != blank %}
+      <video class="formula-video__el" src="{{ section.settings.video_url | escape }}" {% if section.settings.poster != blank %}poster="{{ section.settings.poster | img_url: '1400x' }}"{% endif %} autoplay muted loop playsinline></video>
+    {% elsif section.settings.poster != blank %}
+      {{ section.settings.poster | image_tag: section.settings.title, '100vw', false, '700,1050,1400' }}
+    {% else %}
+      <div class="formula-video__placeholder" aria-hidden="true"></div>
+    {% endif %}
+    <div class="formula-video-overlay" aria-hidden="true"></div>
+  </div>
+  <div class="formula-video__copy">
+    {% if section.settings.eyebrow != blank %}<p class="formula-video__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h2 class="formula-video__title">{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.cta_label != blank %}<a class="formula-btn formula-btn--invert" href="{{ section.settings.cta_url | default: '/' | escape }}">{{ section.settings.cta_label | escape }}</a>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Video Banner",
+  "settings": [
+    { "type": "text", "id": "video_url", "label": "Video Bağlantısı (.mp4)", "default": "",
+      "info": "Boş bırakılırsa aşağıdaki kapak görseli statik olarak gösterilir." },
+    { "type": "image_picker", "id": "poster", "label": "Kapak Görseli" },
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "" },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Rutinini görüntüde izle" },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni (ops.)", "default": "" },
+    { "type": "url", "id": "cta_url", "label": "Buton Bağlantısı (ops.)", "default": "" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Video Banner" }]
+}
+{% endschema %}

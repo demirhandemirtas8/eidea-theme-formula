@@ -1,0 +1,18 @@
+<section class="formula-quiz@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  {% if section.settings.title != blank %}<p class="formula-quiz__title">{{ section.settings.title | escape }}</p>{% endif %}
+  <p class="formula-quiz__sub">{{ section.settings.subtitle | default: "60 saniyelik analizle sana özel 3 ürünlük rutini çıkaralım." | escape }}</p>
+  <a class="formula-btn formula-btn--invert" href="{{ section.settings.url | default: '/pages/cilt-analizi' | escape }}">{{ section.settings.cta_label | default: "Analize Başla" | escape }}</a>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Analiz Bandı",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Cildin için hangi aktifler işe yarar, bilmiyor musun?" },
+    { "type": "text", "id": "subtitle", "label": "Alt Metin", "default": "60 saniyelik analizle sana özel 3 ürünlük rutini çıkaralım." },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni", "default": "Analize Başla" },
+    { "type": "url", "id": "url", "label": "Buton URL", "default": "/pages/cilt-analizi" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Analiz Bandı" }]
+}
+{% endschema %}

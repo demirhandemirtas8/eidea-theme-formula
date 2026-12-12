@@ -1,0 +1,24 @@
+<section class="formula-text-columns@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-text-columns__col formula-text-columns__col--heading">
+    {% if section.settings.eyebrow != blank %}<p class="formula-text-columns__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h2 class="formula-text-columns__title">{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.cta_label != blank %}<a class="formula-btn formula-btn--ghost" href="{{ section.settings.cta_url | default: '/' | escape }}">{{ section.settings.cta_label | escape }}</a>{% endif %}
+  </div>
+  <div class="formula-text-columns__col formula-text-columns__col--body">
+    {% if section.settings.body != blank %}<div class="formula-text-columns__body">{{ section.settings.body }}</div>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula İki Kolonlu Metin",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "" },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Az bileşen. Kanıtlanmış aktifler." },
+    { "type": "richtext", "id": "body", "label": "Gövde Metni (sağ kolon)", "default": "Formüllerimizde gereksiz hiçbir şey yok — sadece etkinliği kanıtlanmış aktif bileşenler, şeffaf oranlarda." },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni (ops.)", "default": "" },
+    { "type": "url", "id": "cta_url", "label": "Buton Bağlantısı (ops.)", "default": "" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula İki Kolonlu Metin" }]
+}
+{% endschema %}

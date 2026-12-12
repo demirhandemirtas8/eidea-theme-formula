@@ -1,0 +1,52 @@
+<section class="formula-testimonial{% if section.settings.layout_style == 'focus' %} formula-testimonial--focus{% elsif section.settings.layout_style == 'carousel' %} formula-testimonial--carousel{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  {% if section.settings.title != blank %}<div class="formula-section-head"><h2>{{ section.settings.title | escape }}</h2></div>{% endif %}
+  <div class="formula-testimonial__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "quote" %}
+        <div class="formula-testimonial__card">
+          {% if block.settings.quote != blank %}<p class="formula-testimonial__quote">"{{ block.settings.quote | escape }}"</p>{% endif %}
+          {% if block.settings.name != blank or block.settings.avatar != blank %}
+            <div class="formula-testimonial__author">
+              {% if block.settings.avatar != blank %}<img class="formula-testimonial__avatar" src="{{ block.settings.avatar | img_url: '80x80' }}" srcset="{{ block.settings.avatar | img_url: '40x40' }} 1x, {{ block.settings.avatar | img_url: '60x60' }} 1.5x, {{ block.settings.avatar | img_url: '80x80' }} 2x" alt="{{ block.settings.name | escape }}" loading="lazy" />{% endif %}
+              <div>
+                {% if block.settings.name != blank %}<p class="formula-testimonial__name">{{ block.settings.name | escape }}</p>{% endif %}
+                {% if block.settings.role != blank %}<p class="formula-testimonial__role">{{ block.settings.role | escape }}</p>{% endif %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Alıntı / Referans",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "grid", "options": [{"label":"Çoklu kart grid","value":"grid"},{"label":"Tek odak alıntı","value":"focus"},{"label":"Carousel","value":"carousel"}] },
+    { "type": "text", "id": "title", "label": "Başlık (ops.)", "default": "Müşterilerimiz Ne Diyor" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Alıntı",
+      "settings": [
+        { "type": "textarea", "id": "quote", "label": "Alıntı Metni", "default": "Cildim hiç bu kadar dengeli olmamıştı, 4 haftada fark ettim." },
+        { "type": "image_picker", "id": "avatar", "label": "Fotoğraf (ops.)", "width": 400, "height": 400 },
+        { "type": "text", "id": "name", "label": "İsim", "default": "Elif Y." },
+        { "type": "text", "id": "role", "label": "Unvan/Not (ops.)", "default": "Doğrulanmış Müşteri" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{
+    "name": "Formula Alıntı / Referans",
+    "blocks": [
+      { "type": "quote", "settings": { "quote": "Cildim hiç bu kadar dengeli olmamıştı, 4 haftada fark ettim.", "name": "Elif Y.", "role": "Doğrulanmış Müşteri" } },
+      { "type": "quote", "settings": { "quote": "Az bileşen, net etki. Etikette ne yazıyorsa cilt onu hissediyor.", "name": "Deniz K.", "role": "Doğrulanmış Müşteri" } },
+      { "type": "quote", "settings": { "quote": "Artık başka marka denemiyorum, rutinim tamamen Formula.", "name": "Aslı T.", "role": "Doğrulanmış Müşteri" } }
+    ]
+  }]
+}
+{% endschema %}

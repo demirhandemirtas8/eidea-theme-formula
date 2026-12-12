@@ -1,0 +1,62 @@
+<section class="formula-shoppable-video{% if section.settings.layout_style == 'stacked' %} formula-shoppable-video--stacked{% endif %}@{revealAnimationClass}" data-shoppable-video>
+  {%- assign shoppable_video_url = section.settings.video_url -%}
+  {%- assign shoppable_video_is_embed = false -%}
+  {%- if shoppable_video_url contains 'youtube.com' or shoppable_video_url contains 'youtu.be' -%}
+    {%- assign shoppable_video_is_embed = true -%}
+    {%- assign shoppable_video_embed_src = shoppable_video_url | replace: 'youtu.be/', 'youtube.com/embed/' | replace: 'watch?v=', 'embed/' -%}
+  {%- elsif shoppable_video_url contains 'vimeo.com' -%}
+    {%- assign shoppable_video_is_embed = true -%}
+    {%- assign shoppable_video_embed_src = shoppable_video_url | replace: 'vimeo.com/', 'player.vimeo.com/video/' -%}
+  {%- endif -%}
+  {% if section.settings.title != blank or section.settings.description != blank %}<div class="formula-section-head">{% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}{% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}</div>{% endif %}
+  <div class="formula-shoppable-video__layout">
+    <div class="formula-shoppable-video__media">
+      {% if shoppable_video_is_embed %}<iframe class="formula-shoppable-video__iframe" src="{{ shoppable_video_embed_src | escape }}" title="{{ section.settings.title | default: 'Video' | escape }}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>{% elsif shoppable_video_url != blank %}<video controls playsinline {% if section.settings.poster != blank %}poster="{{ section.settings.poster | img_url: '1200x' }}"{% endif %}><source src="{{ shoppable_video_url | escape }}" /></video>{% elsif section.settings.poster != blank %}{{ section.settings.poster | image_tag: section.settings.title, '(max-width: 749px) 100vw, 50vw', false, '600,900,1200' }}{% endif %}
+    </div>
+    <div class="formula-shoppable-video__products">
+      {% for block in section.blocks %}{% if block.type == "product" and block.settings.product != blank %}
+        <article class="formula-video-product" data-video-time="{{ block.settings.time_seconds | default: 0 }}">
+          {% if block.settings.product.image != blank %}{{ block.settings.product.image | image_tag: block.settings.product.title, '(max-width: 749px) 40vw, 15vw', false, '120,180,240' }}{% endif %}
+          <div>{% if block.settings.time_label != blank %}{% if shoppable_video_is_embed %}<span class="formula-video-product__time">{{ block.settings.time_label | escape }}</span>{% else %}<button type="button" data-video-seek>{{ block.settings.time_label | escape }}</button>{% endif %}{% endif %}<h3>{{ block.settings.product.title | escape }}</h3>{% if block.settings.product.price != blank %}<p>{{ block.settings.product.price | money }}</p>{% endif %}<a href="{{ block.settings.product.url | escape }}">{{ section.settings.product_link_label | default: "Ürünü Gör →" | escape }}</a></div>
+        </article>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+  <script>
+    (function () {
+      var root = document.currentScript.closest(".formula-shoppable-video");
+      if (!root) return;
+      var video = root.querySelector("video");
+      if (!video) return;
+      root.querySelectorAll("[data-video-seek]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var card = button.closest("[data-video-time]");
+          video.currentTime = Number(card && card.getAttribute("data-video-time")) || 0;
+          video.play().catch(function () {});
+        });
+      });
+    })();
+  </script>
+</section>
+{% schema %}
+{
+  "name": "Formula Alışveriş Yapılabilir Video",
+  "settings": [
+    { "type": "text", "id": "product_link_label", "label": "Ürün Bağlantısı", "default": "Ürünü Gör →" },
+    { "type": "text", "id": "title", "label": "Başlık (ops.)", "default": "Videodaki Rutini Keşfedin" },
+    { "type": "textarea", "id": "description", "label": "Açıklama (ops.)" },
+    { "type": "url", "id": "video_url", "label": "Video Bağlantısı",
+      "info": "YouTube, Vimeo linki veya doğrudan bir .mp4 dosya adresi yapıştır — dosya yüklemek değil, bağlantı yapıştırmak gerekir." },
+    { "type": "image_picker", "id": "poster", "label": "Yedek Görsel", "width": 1600, "height": 900,
+      "info": "Video bağlantısı boşsa (veya video hâlâ yüklenirken) gösterilir." },
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "side", "options": [{"label":"Yan yana","value":"side"},{"label":"Alt alta","value":"stacked"}] },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [{ "type": "product", "name": "Video Ürünü", "settings": [
+    { "type": "range", "id": "time_seconds", "label": "Zaman (saniye)", "min": 0, "max": 600, "step": 1, "default": 0 },
+    { "type": "text", "id": "time_label", "label": "Zaman Etiketi (ops.)", "default": "00:00",
+      "info": "Tıklayınca videoyu o saniyeye atlatır — sadece doğrudan .mp4 bağlantısında çalışır, YouTube/Vimeo'da sadece etiket olarak görünür." },
+    { "type": "product", "id": "product", "label": "Ürün (arayıp seçin)" }
+  ] }], "max_blocks": 8,
+  "presets": [{ "name": "Formula Alışveriş Yapılabilir Video", "blocks": [{"type":"product","settings":{"time_seconds":12,"time_label":"00:12"}},{"type":"product","settings":{"time_seconds":45,"time_label":"00:45"}}] }]
+}
+{% endschema %}

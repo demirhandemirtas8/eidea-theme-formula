@@ -1,10 +1,15 @@
 /**
- * formulaPages.ts
- * "Formula" temasının 12 sayfalık iskeletini (`multiPageScaffold.ts`'in
- * `ThemePageSpec[]` girdisi) derler. Ana Sayfa Formula'ya özgü section'ları
- * kullanır (`formulaTheme.ts`); cart/checkout/ürün/koleksiyon/arama/marka/
- * giriş/kayıt/içerik sayfaları TÜM temalarda ortak olan, tema-bağımsız
- * `universalPages.ts` section'larını kullanır (bkz. o dosyanın başlığı).
+ * Formula temasının sayfa iskeleti ve eski projeleri güncel tutan yamalar.
+ *
+ * `buildFormulaPages()` yeni bir projede oluşturulacak sayfaları (`ThemePageSpec[]`) döner:
+ * Ana Sayfa Formula'ya özgü section'ları kullanır; ürün, koleksiyon, sepet, ödeme, arama,
+ * marka, hesap ve giriş/kayıt sayfaları tüm temalarda ortak olan `@eidea/theme-kit`
+ * section'larını kullanır.
+ *
+ * `patch*` fonksiyonları Studio bir projeyi açarken çağrılır. Bir projenin dosyaları
+ * oluşturulduğu andaki tema sürümünün kopyasıdır; bu fonksiyonlar sonradan eklenen
+ * sayfaları/section'ları mevcut projelere taşır. Hepsi idempotenttir ve yalnız
+ * `templateId === "formula"` iken çalışır.
  */
 import type { EipgBlock } from "@eidea/ei-engine/browser";
 import { resolveSectionInstanceRole } from "@eidea/ei-engine/browser";
@@ -110,12 +115,7 @@ export function buildFormulaPages(): ThemePageSpec[] {
         src: "sections/bestsellers-grid.ei",
         settings: {},
         blocks: [
-          // GERÇEK KULLANICI RAPORU (2026-10-06): bu demo blokların `url`'i
-          // GERÇEK bir ürüne değil, VAR OLMAYAN bir slug'a (404) gidiyordu —
-          // panelde bu isimde ürün yoksa canlı mağazada gerçek bir ziyaretçi
-          // bu karta tıklayıp kırık sayfaya düşebiliyordu. Merchant kendi
-          // ürünlerini ekleyip bu blokları GERÇEK ürünle değiştirene kadar
-          // link en azından var olan /products sayfasına gider (404 yok).
+          // Demo kartlar, mağaza kendi ürünlerini seçene kadar var olan /products sayfasına gider.
           block("best-1", "product", "Ürün", { name: "Niasinamid Serum", active: "%10 Niasinamid", price: "₺349", badge: "Çok Satan", url: "/products" }),
           block("best-2", "product", "Ürün", { name: "Hyalüronik Asit Serum", active: "%2 Hyalüronik Asit", price: "₺389", badge: "", url: "/products" }),
           block("best-3", "product", "Ürün", { name: "Nazik Temizleyici Jel", active: "pH 5.5", price: "₺249", badge: "Yeni", url: "/products" }),
@@ -248,19 +248,11 @@ export function buildFormulaPages(): ThemePageSpec[] {
     id: "account-orders", type: "account-orders", name: "Siparişlerim", src: "sections/account-orders.ei",
     settings: {},
   });
-  // 2026-08-19 — kullanıcı raporu: "404 sayfası hâlâ yok". `template: "404"`
-  // hem doğrudan `/404` ziyaretinde (route eşleşmesiyle) hem de eşleşmeyen
-  // HERHANGİ bir route'ta (renderer.ts'in fallback'i, `resolvePublishedPage`
-  // BULAMADIĞINDA `template === "404"` sayfasını arıyor) render edilir.
+  // `template: "404"` hem `/404` adresinde hem de hiçbir sayfayla eşleşmeyen her adreste render edilir.
   const notFoundPage = utilityPage("404", "Sayfa Bulunamadı", "/404", "404", {
     id: "main-404", type: "main-404", name: "404", src: "sections/main-404.ei", settings: {},
   });
-  // 2026-08-24 — kullanıcı raporu: "siparişiniz alındı sayfası formula
-  // temasına özelleştirilmemiş" — `/checkout/success` hiç tema sistemine
-  // bağlı değildi (bkz. FORMULA_CHECKOUT_SUCCESS yorumu, formulaTheme.ts).
-  // `template: "page"` — EipgTemplate enum'unda "checkout-success" diye bir
-  // değer yok, `ecommerceContext.ts` diğer statik sayfalar gibi (brands,
-  // search) `page.slug === "checkout-success"` ile dallanıyor.
+  // Sipariş onayı için ayrı bir şablon türü yok: `template: "page"`, sayfa `slug` ile tanınır.
   const checkoutSuccessPage = utilityPage("checkout-success", "Sipariş Onayı", "/checkout/success", "page", {
     id: "main-checkout-success", type: "main-checkout-success", name: "Sipariş Onayı", src: "sections/main-checkout-success.ei", settings: {},
   });
@@ -275,8 +267,7 @@ export function buildFormulaPages(): ThemePageSpec[] {
 export function formulaSectionFiles(): Record<string, string> {
   return {
     ...themeBlogSectionFiles("formula"),
-    // 2026-10-07 — bkz. FORMULA_PRODUCT_CARD_SNIPPET'in kendi yorumu —
-    // ei-engine'in Shopify-tarzı `{% render %}` desenine ilk gerçek örnek.
+    // Section'ların `{% render 'product-card' %}` ile çağırdığı paylaşılan snippet.
     "snippets/product-card.ei": FORMULA_PRODUCT_CARD_SNIPPET,
     "sections/nav-header.ei": FORMULA_NAV_HEADER,
     "sections/hero.ei": FORMULA_HERO,
@@ -302,33 +293,16 @@ export function formulaSectionFiles(): Record<string, string> {
 }
 
 /**
- * 2026-08-19 — kullanıcı raporu: "değişiklik tüm projeleri etkilemeli" (yeni
- * eklenen `reveal_animation` ayarı var olan bir projede hiç görünmüyordu).
- * Kök neden: bir section'ın `.ei` içeriği (template+şema) proje
- * OLUŞTURULDUĞU (ya da o section sayfaya EKLENDİĞİ) anda formulaTheme.ts'teki
- * O ANKİ kaynaktan kopyalanıp dosyaya DONUYOR (`assets/theme.css`'in
- * `patchMissingFormulaLibraryCss`'teki AYNI donma sorunu) — temaya sonradan
- * eklenen bir şema alanı/class var olan projelere hiç yansımıyordu.
+ * Projedeki Formula section dosyalarını temanın güncel kaynağıyla tazeler.
  *
- * `formulaSectionFiles()`'in temiz `sections/{type}.ei` yoluna GÜVENEMEYİZ —
- * bu yol SADECE proje oluşturulurken scaffold edilen "çekirdek" section'lar
- * için geçerli. `Ekle` panelinden SONRADAN eklenen bir kütüphane section'ı
- * (`FORMULA_LIBRARY_SECTIONS`, ör. koleksiyon listesi) `StudioShell.tsx`
- * `handleAddSection`'da `sourcePath: null` ile eklenir, kaydedilince
- * `projectFileMap.ts`'in `sectionFilePath()`'i ona RASTGELE bir dosya adı
- * (`sections/{section.id}.ei`) üretir — path'ten type'a asla güvenilir
- * geri dönülemez. Bu yüzden `files` yerine ZATEN PARSE EDİLMİŞ `pages`
- * (`EiPage[]`) üzerinden section.type'a göre eşleştirilip section.sourcePath
- * (gerçek dosya anahtarı, ne olursa olsun) yamanır — `serializeProjectFiles`
- * ile BİREBİR aynı `sectionFilePath` mantığını taklit etmeye gerek kalmaz.
+ * Bir section'ın `.ei` dosyası (şablon + şema) proje oluşturulduğunda ya da section sayfaya
+ * eklendiğinde kopyalanır; temaya sonradan eklenen bir ayar mevcut projelere kendiliğinden
+ * yansımaz. Dosya yolu güvenilir değildir (kütüphaneden eklenen section'lar `sections/<id>.ei`
+ * gibi rastgele bir ad alır), bu yüzden eşleştirme ayrıştırılmış sayfalardaki `section.type`
+ * ve `section.sourcePath` üzerinden yapılır.
  *
- * Formula'nın canonical section'ları (custom-html'in AKSİNE) Studio'da elle
- * düzenlenebilir bir "kod" alanına sahip değil — section.settings'teki
- * GERÇEK içerik değerleri bu dosyanın İÇİNDE değil, ayrı saklanıyor (bu
- * dosya sadece şema+template) — bu yüzden projenin gerçek verisine
- * dokunmadan güvenle en güncel kaynakla değiştirilebilir. `StudioShell.tsx`
- * proje yüklenirken `parseProjectFiles`'tan HEMEN SONRA çağrılır, sonra
- * `pages` patched `files`'tan TEKRAR parse edilir (bkz. çağrı yeri).
+ * Section ayarlarının değerleri bu dosyalarda değil sayfa dosyasında saklanır; içerik
+ * değiştirilirken mağaza verisi kaybolmaz.
  */
 export function patchStaleFormulaSectionContent(
   files: Record<string, string>,
@@ -353,22 +327,9 @@ export function patchStaleFormulaSectionContent(
       if (!canonical || !section.sourcePath) continue;
       const current = next[section.sourcePath];
       if (current === undefined || current === canonical) continue;
-      // 2026-08-19 devamı — GERÇEK bug bulundu (header/footer paylaşım işi
-      // sırasında): bir section "Tasarım Değiştir" ile VARSAYILAN-DIŞI bir
-      // varyanta geçmiş olabilir (ör. nav-header → "Ortalı Logo") — bu
-      // durumda içeriğin `canonical`dan (her zaman varsayılan/klasik
-      // varyant) FARKLI olması BEKLENEN bir durumdur, staleness DEĞİLDİR.
-      // Eski kod bunu ayırt edemiyordu — HER swap edilmiş section'ı, proje
-      // her açıldığında SESSİZCE varsayılana geri döndürüyordu (`getSectionDesigns`
-      // ile doğrulandı, "Ortalı Logo" bir sonraki yüklemede "Klasik"e
-      // dönüyordu). Fix: mevcut içerik o TİP için bilinen HERHANGİ bir
-      // varyantla (default dahil) birebir eşleşiyorsa dokunma — sadece
-      // HİÇBİRİYLE eşleşmeyen (artık var olmayan eski bir sürümden kalma,
-      // gerçekten stale) içerik varsayılana tazelenir. Bilinen kısıt: zaten
-      // seçilmiş NON-default bir varyantın KENDİ koduna sonradan gelen bir
-      // düzeltme (ör. CSS class eklenmesi) bu section'a otomatik yansımaz —
-      // kullanıcı tasarımı yeniden seçmeli; bu, sessiz-varsayılana-dönmekten
-      // çok daha küçük bir kapsam.
+      // "Tasarım Değiştir" ile seçilmiş bir varyant (ör. "Ortalı Logo") eskimiş sayılmaz:
+      // içerik bilinen herhangi bir varyantla birebir aynıysa dokunulmaz. Yalnız hiçbir
+      // varyantla eşleşmeyen içerik varsayılana tazelenir.
       const knownVariants = new Set([canonical, ...(FORMULA_SECTION_DESIGNS[section.type] ?? []).map((d) => d.content)]);
       if (knownVariants.has(current)) continue;
       next[section.sourcePath] = canonical;
@@ -379,21 +340,8 @@ export function patchStaleFormulaSectionContent(
 }
 
 /**
- * 2026-08-19 — kullanıcı raporu: "404 sayfası hâlâ yok" — `patchStaleFormulaSectionContent`'in
- * ele almadığı AYRI bir boşluk: bu SADECE var olan section İÇERİĞİNİ
- * tazeler, projeye eksik bir SAYFA eklemez. `page.create`/"404" desteği
- * (bkz. `commandGovernance.ts` `isMandatoryPage`, `formulaPages.ts`
- * `buildFormulaPages`) bu özellikten ÖNCE oluşturulmuş projelerin hiçbirinde
- * `template: "404"` sayfası hiç yoktu — dolayısıyla "404 sayfası hâlâ yok"
- * raporu tam olarak doğruydu, staleness DEĞİLDİ.
- *
- * `reducer.ts`'in `page.create` mutation'ıyla AYNI klonlama mantığı (aktif/
- * "home" sayfasının yapısal — header/footer/duyuru çubuğu — section'larını
- * YENİ id'lerle, `sourcePath: null` ile klonlar) kullanılıyor — böylece
- * kullanıcının nav/footer'da yaptığı "Tasarım Değiştir" seçimi (ör. Ortalı
- * Logo) 404 sayfasına da aynen yansır, ham `formulaTheme.ts` varsayılanına
- * DÜŞMEZ. `StudioShell.tsx`'te `patchStaleFormulaSectionContent`'ten HEMEN
- * SONRA, AYNI parse-patch-reparse döngüsünde çağrılır.
+ * 404 sayfası olmayan projelere ekler. Header ve footer ana sayfadan yeni kimliklerle
+ * kopyalanır; böylece mağazanın seçtiği header/footer tasarımı 404 sayfasında da aynı kalır.
  */
 export function patchMissingFormula404Page(pages: EiPage[], templateId: string | null | undefined): EiPage[] {
   if (templateId !== "formula") return pages;
@@ -402,10 +350,7 @@ export function patchMissingFormula404Page(pages: EiPage[], templateId: string |
   if (!source) return pages;
 
   const clone = (s: EiSection): EiSection => ({ ...s, id: `section-${crypto.randomUUID().slice(0, 8)}`, sourcePath: null, ownedByPage: false });
-  // Header (nav-header + varsa duyuru çubuğu) ile footer AYRI toplanıyor —
-  // ikisini de "structural" diye TEK listeye koyup peş peşe klonlamak footer'ı
-  // ana içerikten ÖNCE, sayfanın ortasına düşürürdü (gerçek bir bug, ilk
-  // sürümde e2e/unit ile yakalandı: [header, footer, main] yanlış sırası).
+  // Header (nav-header ve varsa duyuru çubuğu) ve footer ayrı toplanır: sıra header, ana içerik, footer.
   const header = source.sections.filter((s) => sectionSlot(resolveSectionInstanceRole(s)) === "header").map(clone);
   const footer = source.sections.filter((s) => sectionSlot(resolveSectionInstanceRole(s)) === "footer").map(clone);
   const mainSection: EiSection = {
@@ -436,12 +381,8 @@ export function patchMissingFormula404Page(pages: EiPage[], templateId: string |
 }
 
 /**
- * 2026-08-24 — kullanıcı raporu: "siparişiniz alındı sayfası formula
- * temasına özelleştirilmemiş" — `patchMissingFormula404Page` ile BİREBİR
- * aynı gerekçe/desen: `/checkout/success` daha önce hiçbir formula
- * projesinde tema-scaffold edilmiş bir sayfa olarak var olmadı (route hep
- * renderer.ts'in hardcoded fallback'ine düşüyordu), bu yüzden zaten var
- * olan (donmuş) projelere bu sayfayı geriye dönük eklemek gerekiyor.
+ * Sipariş onayı (`/checkout/success`) sayfası olmayan projelere ekler;
+ * `patchMissingFormula404Page` ile aynı desen.
  */
 export function patchMissingFormulaCheckoutSuccessPage(pages: EiPage[], templateId: string | null | undefined): EiPage[] {
   if (templateId !== "formula") return pages;
@@ -480,20 +421,10 @@ export function patchMissingFormulaCheckoutSuccessPage(pages: EiPage[], template
 }
 
 /**
- * 2026-08-21 — kullanıcı raporu: giriş yapmamışken de "Hesabım" görünüyor,
- * login/register'a giden gerçek bir yol yok. Kök neden: `account-dashboard`/
- * `account-orders` section tipleri bu özellikten (bkz. `formulaSectionFiles()`)
- * ÖNCE oluşturulmuş projelerde henüz yok — `/account` ve `/account/orders`
- * sayfaları hâlâ eski jenerik `content-page` placeholder'ını taşıyor.
- * `patchStaleFormulaSectionContent` bunu YAKALAMAZ çünkü section TİPİ aynı
- * kalıyorsa (content-page → content-page) çalışır, burada tip'in KENDİSİ
- * değişmesi gerekiyor. `patchMissingFormula404Page`'deki AYNI desen: header/
- * footer KORUNUR (kullanıcının "Tasarım Değiştir" seçimi yansır), sadece
- * ana (content-page tipli) section account-dashboard/account-orders ile
- * DEĞİŞTİRİLİR — `content-page`'in eski eyebrow/title/body ayarları zaten
- * yeni section'da hiç okunmuyor, kayıp veri yok. `StudioShell.tsx`'te
- * `patchMissingFormula404Page`'ten HEMEN SONRA, AYNI parse-patch-reparse
- * döngüsünde çağrılır.
+ * Hesap sayfalarını (`/account`, `/account/orders`) genel `content-page` section'ından
+ * `account-dashboard`/`account-orders` section'larına geçirir. Section tipinin kendisi
+ * değiştiği için `patchStaleFormulaSectionContent` bunu yakalamaz. Header ve footer korunur;
+ * `content-page`'in eski ayarları yeni section'da kullanılmadığından veri kaybı olmaz.
  */
 export function patchStaleAccountPages(pages: EiPage[], templateId: string | null | undefined): EiPage[] {
   if (templateId !== "formula") return pages;
@@ -541,13 +472,8 @@ export function patchStaleAccountPages(pages: EiPage[], templateId: string | nul
 }
 
 /**
- * 2026-08-23 — Faz 3 (Favoriler) frontend'i: `account-dashboard` section'ının
- * blok şemasına yeni bir "favorites" tab seçeneği eklendi (bkz.
- * `universalPages.ts`). `patchStaleAccountPages`'in eklediği (veya yeni
- * scaffold'daki) mevcut section instance'ları bu blok'u İÇERMİYOR — yeni
- * eklenen bir schema seçeneği var olan projelerin donmuş `blocks` dizisine
- * geriye dönük yansımaz. Aynı desen: sadece EKSİKSE ekle (idempotent), var
- * olan tab sırası/etiketleri değişmez.
+ * Hesap panelinde "Favorilerim" sekmesi yoksa ekler. Mevcut sekmelerin sırası ve etiketleri
+ * değişmez.
  */
 export function patchMissingFavoritesTab(pages: EiPage[], templateId: string | null | undefined): EiPage[] {
   if (templateId !== "formula") return pages;

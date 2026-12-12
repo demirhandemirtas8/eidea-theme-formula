@@ -1,0 +1,52 @@
+<section class="formula-marquee@{revealAnimationClass}@{sectionVisibilityClass}" style="{% if section.settings.bg_color != blank %}background:{{ section.settings.bg_color }};{% endif %}{% if section.settings.text_color != blank %}--color-text:{{ section.settings.text_color }};{% endif %}@{sectionSpacingStyle}">
+  <div class="formula-marquee__track" style="animation-duration: {{ section.settings.speed | default: 28 }}s;">
+    <div class="formula-marquee__group">
+      {% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}
+      {% if section.blocks.size <= 6 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 3 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 2 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 1 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 1 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+    </div>
+    <div class="formula-marquee__group" aria-hidden="true">
+      {% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}
+      {% if section.blocks.size <= 6 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 3 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 2 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 1 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+      {% if section.blocks.size <= 1 %}{% for block in section.blocks %}{% if block.type == "phrase" %}<span class="formula-marquee__item">{{ block.settings.text | default: "Şeffaf Formüller" | escape }}</span><span class="formula-marquee__dot" aria-hidden="true">✦</span>{% endif %}{% endfor %}{% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Kayan Yazı",
+  "settings": [
+    { "type": "range", "id": "speed", "label": "Hız (sn)", "min": 10, "max": 60, "step": 2, "default": 28 },
+    { "type": "color", "id": "bg_color", "label": "Arka Plan Rengi", "default": "",
+      "info": "Boş bırakılırsa temanın varsayılan yüzey rengi kullanılır." },
+    { "type": "color", "id": "text_color", "label": "Metin Rengi", "default": "",
+      "info": "Boş bırakılırsa temanın varsayılan metin rengi kullanılır." },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "phrase",
+      "name": "İfade",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Metin", "default": "Şeffaf Formüller" }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [{
+    "name": "Formula Kayan Yazı",
+    "blocks": [
+      { "type": "phrase", "settings": { "text": "Şeffaf Formüller" } },
+      { "type": "phrase", "settings": { "text": "Dermatolojik Test" } },
+      { "type": "phrase", "settings": { "text": "Vegan & Kruelti-Free" } },
+      { "type": "phrase", "settings": { "text": "Ücretsiz Kargo" } }
+    ]
+  }]
+}
+{% endschema %}

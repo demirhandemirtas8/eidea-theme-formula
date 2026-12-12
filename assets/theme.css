@@ -1,0 +1,258 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --color-primary: #4b5d46;
+  --color-secondary: #14140f;
+  --color-accent: #c9704f;
+  --color-background: #ffffff;
+  --color-surface: #f6f4ef;
+  --color-text: #14140f;
+  --color-muted: #6b6a63;
+  --color-border: #e7e4db;
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+/* 2026-08-19 — kullanıcı isteği: içeriği az/boş bir sayfada footer ekranın
+   ALTINA yapışık kalmalı (sayfa en az 1 ekran yüksekliğinde), araya section
+   eklenmemişse ortada boşluk kalması normal. Klasik "sticky footer" deseni:
+   body flex-column + min-height:100vh, footer'a margin-top:auto (aşağıdaki
+   .formula-footer kuralına eklendi) — section sayısı 0 da olsa çalışır,
+   sections body'nin DÜZ (wrapper'sız) çocukları olduğu için main gibi bir
+   sarmalayıcıya ihtiyaç yok. */
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: var(--font-body); color: var(--color-text); background: var(--color-background); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+
+.formula-btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 26px; border-radius: 999px; font-size: 13px; letter-spacing: 0.02em; text-decoration: none; border: 1px solid transparent; transition: opacity .15s; }
+.formula-btn:hover { opacity: .82; }
+.formula-btn--solid { background: var(--color-primary); color: var(--color-background); }
+.formula-btn--ghost { border-color: var(--color-text); color: var(--color-text); }
+.formula-btn--invert { background: var(--color-background); color: var(--color-primary); }
+
+.formula-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
+.formula-section-head--center { justify-content: center; text-align: center; }
+.formula-press__row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 32px 48px; }
+.formula-press__item { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 220px; text-align: center; }
+.formula-press__item img { max-height: 36px; width: auto; filter: grayscale(100%); opacity: 0.7; transition: opacity 0.2s, filter 0.2s; }
+.formula-press__item:hover img { filter: grayscale(0%); opacity: 1; }
+.formula-press__name { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-muted); }
+.formula-press__quote { font-size: 13px; color: var(--color-muted); font-style: italic; margin: 0; }
+.formula-section-head h2 { font-family: var(--font-heading); font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.formula-section-head a { font-size: 13px; color: var(--color-muted); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Nav */
+.formula-nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; border-bottom: 1px solid var(--color-border); background: var(--color-background); gap: 24px; }
+.formula-nav__logo { font-family: var(--font-heading); font-weight: 700; font-size: 18px; letter-spacing: -0.01em; text-decoration: none; color: var(--color-text); }
+.formula-nav__links { display: flex; gap: 26px; }
+.formula-nav__links a { font-size: 13px; text-decoration: none; color: var(--color-text); text-transform: uppercase; letter-spacing: 0.04em; }
+/* 2026-08-23 — 20.08-revizeler.md madde 2: alt menü (dropdown) — sadece
+   "submenu_item" alt bloğu OLAN menu_item'lar için sarmalayıcı div basılıyor
+   (bkz. şablon), diğerleri eski düz <a>'ya dokunulmadan devam ediyor. */
+.formula-nav__item { position: relative; }
+.formula-nav__item > a { display: block; }
+.formula-nav__submenu { position: absolute; top: 100%; left: 0; min-width: 180px; padding: 10px 0; margin-top: 8px; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 10px; box-shadow: 0 18px 44px rgba(15,23,42,.10); display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s; z-index: 20; }
+.formula-nav__item:hover .formula-nav__submenu, .formula-nav__item:focus-within .formula-nav__submenu { opacity: 1; visibility: visible; transform: translateY(0); }
+.formula-nav__submenu a { padding: 8px 16px; text-transform: none; letter-spacing: normal; font-size: 13px; }
+.formula-nav__submenu a:hover { color: var(--color-primary); }
+.formula-nav--centered .formula-nav__submenu { left: 50%; transform: translate(-50%, 4px); }
+.formula-nav--centered .formula-nav__item:hover .formula-nav__submenu, .formula-nav--centered .formula-nav__item:focus-within .formula-nav__submenu { transform: translate(-50%, 0); }
+.formula-nav__actions { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+/* 2026-08-19 — GERÇEK bug: position:relative kullanıcı raporuyla
+   ("sepet rozeti ikondan uzak/kötü konumlanmış") bulundu — sepet sayacı
+   apps/renderer/src/cartRuntimeClient.ts'in enjekte ettiği position:
+   absolute bir span, hiçbir üst öğede position:relative OLMADIĞI
+   için en yakın konumlanmış atayı (varsa) ya da viewport'un kendisini
+   referans alıp ikondan kopuk duruyordu. */
+.formula-nav__actions a { text-decoration: none; color: var(--color-text); display: flex; align-items: center; position: relative; }
+.formula-nav__actions a:hover { color: var(--color-primary); }
+/* Açılır arama kutusu (2026-08-24, "Arama Şekli" ayarı) — kullanıcı raporu:
+   "header içinde olsun, altta açılmasın, eşzamanlı arama yapsın". Input
+   artık header'ın KENDİ satırında (position:absolute DEĞİL) genişliyor —
+   [[feedback-navbar-must-fit]] sert kuralı gereği taşma riskini önlemek
+   için açılınca kardeş ikonlar (hesap/sepet/quiz) GİZLENİYOR (bkz.
+   formula-nav__actions--search-open). Sadece SONUÇ listesi (kullanıcının
+   "altta açılmasın" dediği asıl input değil) position:absolute bindirme. */
+.formula-nav__search { position: relative; display: flex; align-items: center; }
+.formula-nav__search-toggle { background: none; border: none; cursor: pointer; padding: 4px; margin: -4px; border-radius: 50%; display: flex; color: inherit; flex-shrink: 0; transition: color .15s, background .15s; }
+.formula-nav__search-toggle:hover { color: var(--color-primary); background: var(--color-surface); }
+.formula-nav__search-form { display: flex; align-items: center; width: 0; overflow: hidden; opacity: 0; transition: width .22s ease, opacity .22s ease; }
+.formula-nav__search.is-open .formula-nav__search-form { width: clamp(160px, 32vw, var(--formula-search-width, 240px)); opacity: 1; margin-left: 8px; }
+.formula-nav__search-input { flex: 1; min-width: 0; box-sizing: border-box; height: 38px; border: 1px solid var(--color-border); border-radius: 999px; padding: 0 14px; font-size: 13px; background: var(--color-surface); color: var(--color-text); transition: border-color .15s, box-shadow .15s; }
+.formula-nav__search-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+/* Tarayıcının kendi input[type=search] "temizle" X'i KAPATILIYOR — bizim
+   kendi kapatma butonumuzla YAN YANA görünüp "2 tane X var" izlenimi
+   veriyordu (kullanıcı raporu 2026-08-24). */
+.formula-nav__search-input::-webkit-search-decoration,
+.formula-nav__search-input::-webkit-search-cancel-button,
+.formula-nav__search-input::-webkit-search-results-button,
+.formula-nav__search-input::-webkit-search-results-decoration { -webkit-appearance: none; appearance: none; }
+.formula-nav__search-close { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: none; border: none; cursor: pointer; margin-left: 4px; color: var(--color-muted); transition: color .15s, background .15s; }
+.formula-nav__search-close svg { width: 15px; height: 15px; }
+.formula-nav__search-close:hover { color: var(--color-text); background: var(--color-surface); }
+.formula-nav__actions--search-open > a { display: none; }
+.formula-nav__search-results { display: none; position: absolute; top: calc(100% + 10px); right: 0; width: min(320px, 90vw); max-height: 380px; overflow-y: auto; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 20px 48px rgba(15,23,42,.14); z-index: 30; }
+.formula-nav__search.has-results .formula-nav__search-results { display: block; }
+.formula-nav__search-result { display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-decoration: none; color: var(--color-text); border-bottom: 1px solid var(--color-border); transition: background .12s; }
+.formula-nav__search-result:hover { background: var(--color-surface); }
+.formula-nav__search-result:last-child { border-bottom: none; }
+.formula-nav__search-result img, .formula-nav__search-result-placeholder { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: var(--color-surface); flex-shrink: 0; display: block; }
+.formula-nav__search-result-title { display: block; font-size: 13px; line-height: 1.35; }
+.formula-nav__search-result-price { display: block; font-size: 12px; color: var(--color-muted); margin-top: 3px; }
+.formula-nav__search-empty { padding: 16px; font-size: 13px; color: var(--color-muted); text-align: center; }
+.formula-nav__search-viewall { display: block; text-align: center; padding: 11px; font-size: 12px; font-weight: 600; color: var(--color-primary); text-decoration: none; border-top: 1px solid var(--color-border); }
+.formula-nav__search-viewall:hover { background: var(--color-surface); }
+/* Ortada her zaman görünür çubuk (2026-08-24, "Arama Şekli" — "Ortada Her
+   Zaman Görünür Çubuk"). Sabit genişlik yerine flex item'ın kendi kalan
+   boşlukta ortalanmasına güveniliyor (margin:auto) — nav'ı grid'e çevirmek
+   gibi daha büyük bir yeniden yapılanma gerekmeden gerçek ortalama etkisi. */
+.formula-nav__search--bar { flex: 1 1 auto; max-width: var(--formula-search-width, 240px); margin: 0 auto; gap: 8px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; padding: 0 14px; height: 38px; }
+.formula-nav__search--bar .formula-nav__search-input { border: none; background: none; padding: 0; height: auto; }
+.formula-nav__search--bar .formula-nav__search-input:focus { box-shadow: none; }
+.formula-nav__search--bar .formula-nav__search-bar-icon { display: flex; color: var(--color-muted); flex-shrink: 0; }
+.formula-nav__search--bar .formula-nav__search-results { left: 0; right: 0; width: 100%; }
+@media (max-width: 767.98px) { .formula-nav__search--bar { max-width: none; } }
+/* Ortada açılır pencere (modal/spotlight-stili). */
+.formula-nav__search-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); opacity: 0; pointer-events: none; transition: opacity .18s ease; z-index: 60; }
+.formula-nav__search-modal-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.formula-nav__search--modal { position: fixed; top: 12vh; left: 50%; transform: translateX(-50%) translateY(-10px) scale(.98); width: min(600px, 92vw); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 61; display: block; }
+.formula-nav__search--modal.is-open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0) scale(1); }
+.formula-nav__search-modal-box { background: var(--color-background); border-radius: 16px; border: 1px solid var(--color-border); box-shadow: 0 30px 80px rgba(15,23,42,.28); overflow: hidden; }
+.formula-nav__search-modal-row { display: flex; align-items: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--color-border); }
+.formula-nav__search-modal-icon { display: flex; align-items: center; color: var(--color-muted); flex-shrink: 0; }
+.formula-nav__search-modal-icon svg { width: 19px; height: 19px; }
+.formula-nav__search--modal .formula-nav__search-input { flex: 1; height: 46px; border: none; background: none; padding: 0; font-size: 16px; }
+.formula-nav__search--modal .formula-nav__search-input:focus { box-shadow: none; }
+.formula-nav__search--modal .formula-nav__search-close { width: 34px; height: 34px; }
+.formula-nav__search--modal .formula-nav__search-close svg { width: 16px; height: 16px; }
+.formula-nav__search--modal .formula-nav__search-results { display: block; position: static; width: 100%; max-height: 50vh; overflow-y: auto; border: none; box-shadow: none; border-radius: 0; }
+.formula-nav__search--modal .formula-nav__search-result { padding: 12px 20px; }
+.formula-nav__search--modal .formula-nav__search-viewall { border-top: 1px solid var(--color-border); padding: 13px; }
+.formula-nav__search--modal .formula-nav__search-empty { padding: 28px 20px; }
+body.formula-search-modal-open { overflow: hidden; }
+.formula-nav__icon { width: 19px; height: 19px; display: block; }
+.formula-nav__quiz { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; padding: 7px 14px; color: var(--color-primary) !important; font-weight: 500; }
+/* Kaydırınca sabit header ("Kaydırınca Header Sabit Kalsın" ayarı, 2026-08-24). */
+.formula-nav--sticky { position: sticky; top: 0; z-index: 40; }
+/* Mobil hamburger menü (2026-08-24 — kullanıcı raporu: "header'ı geliştir,
+   e-ticaret sitesinde ne olması gerekiyorsa" — 768px altında .formula-nav__links
+   TAMAMEN kayboluyordu, YERİNE HİÇBİR ŞEY konulmamıştı; mobil ziyaretçi
+   navigasyona hiç erişemiyordu). Sol taraftan açılan panel, alt menüler
+   düz liste olarak (accordion YOK — basitlik + ek JS state gerektirmeden
+   doğru çalışma tercih edildi). */
+.formula-nav__mobile-toggle { display: none; background: none; border: none; cursor: pointer; padding: 4px; margin: -4px; border-radius: 50%; color: var(--color-text); flex-shrink: 0; transition: background .15s; }
+.formula-nav__mobile-toggle:hover { background: var(--color-surface); }
+.formula-nav__mobile-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); opacity: 0; pointer-events: none; transition: opacity .18s ease; z-index: 70; }
+.formula-nav__mobile-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.formula-nav__mobile-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(320px, 84vw); background: var(--color-background); box-shadow: 8px 0 40px rgba(15,23,42,.18); transform: translateX(-100%); transition: transform .22s ease; z-index: 71; display: flex; flex-direction: column; overflow-y: auto; }
+.formula-nav__mobile-drawer.is-open { transform: translateX(0); }
+.formula-nav__mobile-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--color-border); flex-shrink: 0; }
+.formula-nav__mobile-links { display: flex; flex-direction: column; padding: 10px 0; }
+.formula-nav__mobile-links a { padding: 12px 18px; font-size: 14px; text-decoration: none; color: var(--color-text); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--color-border); }
+.formula-nav__mobile-links a.formula-nav__mobile-sublink { padding-left: 32px; font-size: 13px; text-transform: none; letter-spacing: normal; color: var(--color-muted); }
+.formula-nav__mobile-drawer-foot { margin-top: auto; display: flex; flex-direction: column; border-top: 1px solid var(--color-border); padding: 8px 0; flex-shrink: 0; }
+.formula-nav__mobile-drawer-foot a { display: flex; align-items: center; gap: 10px; padding: 12px 18px; font-size: 14px; text-decoration: none; color: var(--color-text); }
+.formula-nav__mobile-drawer-foot a:hover { color: var(--color-primary); }
+.formula-nav__mobile-drawer-foot a svg { width: 18px; height: 18px; }
+body.formula-mobile-menu-open { overflow: hidden; }
+@media (max-width: 767.98px) {
+  .formula-nav__links { display: none; }
+  .formula-nav { padding: 14px 20px; }
+  .formula-nav__mobile-toggle { display: flex; }
+  .formula-nav__quiz { display: none; }
+}
+/* "Ortalı Logo" tasarım varyantı (2026-08-19) — logo üstte ortalı, altında
+   linkler, aksiyonlar (ara/hesap/sepet) sağ üst köşede mutlak konumlanır. */
+.formula-nav--centered { flex-direction: column; justify-content: center; text-align: center; position: relative; padding-top: 16px; padding-bottom: 14px; }
+.formula-nav--centered .formula-nav__actions { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); }
+.formula-nav--centered .formula-nav__mobile-toggle { position: absolute; left: 20px; top: 18px; }
+@media (max-width: 767.98px) { .formula-nav--centered .formula-nav__actions { position: static; transform: none; justify-content: center; margin-top: 2px; } }
+
+/* Hero */
+.formula-hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; padding: 64px 40px; background: var(--color-surface); min-height: 560px; }
+.formula-hero__eyebrow { text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; color: var(--color-primary); margin: 0 0 18px; font-weight: 600; }
+.formula-hero__title { font-family: var(--font-heading); font-size: clamp(36px, 4.5vw, 56px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 20px; max-width: 12ch; }
+.formula-hero__sub { color: var(--color-muted); line-height: 1.6; max-width: 42ch; margin: 0 0 32px; }
+.formula-hero__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.formula-hero__media { position: relative; aspect-ratio: 4/5; border-radius: 18px; overflow: hidden; background: var(--color-background); }
+.formula-hero__media picture { display: block; width: 100%; height: 100%; }
+.formula-hero__media img { width: 100%; height: 100%; object-fit: cover; }
+.formula-hero__placeholder { width: 100%; height: 100%; background: linear-gradient(155deg, var(--color-primary) 0%, var(--color-surface) 70%); opacity: .5; }
+.formula-hero--reverse { grid-template-columns: 1fr 1fr; direction: rtl; }
+.formula-hero--reverse > * { direction: ltr; }
+.formula-hero--overlay { display: block; position: relative; padding: 0; min-height: 480px; }
+.formula-hero--overlay .formula-hero__copy { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; padding: 56px 40px; color: #ffffff; }
+.formula-hero--overlay .formula-hero__eyebrow { color: rgba(255,255,255,.85); }
+.formula-hero--overlay .formula-hero__media { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; z-index: 1; }
+.formula-hero__scrim { position: absolute; inset: 0; pointer-events: none; }
+.formula-hero--centered { display: block; text-align: center; padding: 96px 40px; }
+.formula-hero--centered .formula-hero__copy { max-width: 640px; margin: 0 auto; }
+.formula-hero--centered .formula-hero__title { max-width: none; }
+.formula-hero--centered .formula-hero__sub { margin-left: auto; margin-right: auto; }
+@media (max-width: 900px) { .formula-hero { grid-template-columns: 1fr; padding: 48px 24px; text-align: center; } .formula-hero--reverse { direction: ltr; } .formula-hero__actions { justify-content: center; } .formula-hero__sub { max-width: none; margin-left: auto; margin-right: auto; } .formula-hero--overlay .formula-hero__copy, .formula-hero--centered { padding: 40px 24px; } }
+
+/* Quiz banner */
+.formula-quiz { background: var(--color-primary); color: var(--color-background); text-align: center; padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.formula-quiz__title { font-family: var(--font-heading); font-size: 24px; font-weight: 600; margin: 0; max-width: 32ch; }
+.formula-quiz__sub { margin: 0 0 14px; opacity: .85; font-size: 14px; }
+
+/* Bestsellers / product cards */
+.formula-bestsellers, .formula-concerns, .formula-philosophy { padding: 64px 40px; }
+.formula-bestsellers__grid { display: grid; grid-template-columns: repeat(var(--formula-bestsellers-cols, 4), minmax(0,1fr)); gap: 24px; }
+.formula-bestsellers--carousel .formula-bestsellers__grid { display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px; }
+.formula-bestsellers--carousel .formula-product-card { flex:0 0 min(78vw,300px);scroll-snap-align:start; }
+.formula-bestsellers--featured .formula-bestsellers__grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.formula-bestsellers--featured .formula-product-card:first-child { grid-column:span 2;grid-row:span 2; }
+.formula-bestsellers--featured .formula-product-card:first-child .formula-product-card__media { aspect-ratio:1; }
+.formula-product-card { text-decoration: none; color: var(--color-text); display: block; }
+.formula-product-card__media { position: relative; aspect-ratio: 3/4; background: var(--color-surface); border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
+.formula-product-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.formula-product-card__placeholder { width: 100%; height: 100%; background: linear-gradient(160deg, var(--color-border), var(--color-surface)); }
+.formula-badge { position: absolute; top: 10px; left: 10px; background: var(--color-accent); color: var(--color-background); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 999px; }
+.formula-product-card__active { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-primary); margin: 0 0 4px; }
+.formula-product-card__vendor { font-size: 11px; color: var(--color-muted); margin: 0 0 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+.formula-product-card__name { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
+.formula-product-card__price { font-size: 14px; color: var(--color-muted); margin: 0; }
+/* 2026-08-23 — 20.08-revizeler.md madde 5: kart stili varyantları
+   (related-products/recently-viewed'in yeni "Kart Stili" ayarı). */
+.formula-product-card--bordered .formula-product-card__media { border: 1px solid var(--color-border); }
+.formula-product-card--shadow .formula-product-card__media { box-shadow: 0 18px 44px rgba(15,23,42,.10); }
+@media (max-width: 900px) { .formula-bestsellers__grid { grid-template-columns: repeat(var(--formula-bestsellers-cols-mobile, 2), minmax(0,1fr)); } .formula-bestsellers, .formula-concerns, .formula-philosophy { padding: 44px 20px; } }
+
+/* Concerns */
+.formula-concerns__grid { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 16px; }
+.formula-concern-card { display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; color: var(--color-text); background: var(--color-surface); border-radius: 14px; padding: 26px 12px; text-align: center; }
+.formula-concern-card__icon { font-size: 20px; color: var(--color-primary); }
+.formula-concern-card__label { font-size: 12px; font-weight: 500; }
+@media (max-width: 900px) { .formula-concerns__grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+/* Philosophy */
+.formula-philosophy { background: var(--color-background); text-align: center; }
+.formula-philosophy__statement { font-family: var(--font-heading); font-size: 28px; font-weight: 600; max-width: 26ch; margin: 0 auto 48px; letter-spacing: -0.01em; }
+.formula-philosophy__grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 32px; max-width: 900px; margin: 0 auto; }
+.formula-value__icon { font-size: 20px; color: var(--color-primary); display: block; margin-bottom: 10px; }
+.formula-value__title { font-weight: 600; margin: 0 0 6px; }
+.formula-value__text { color: var(--color-muted); font-size: 13px; line-height: 1.6; margin: 0; }
+@media (max-width: 700px) { .formula-philosophy__grid { grid-template-columns: 1fr; gap: 28px; } }
+
+/* Footer */
+.formula-footer { background: var(--color-surface); padding: 56px 40px 28px; margin-top: auto; }
+.formula-footer__top { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; margin-bottom: 32px; }
+.formula-footer__brand { max-width: 340px; }
+.formula-footer__logo { font-family: var(--font-heading); font-weight: 700; font-size: 18px; margin: 0 0 10px; }
+.formula-footer__blurb { color: var(--color-muted); font-size: 13px; line-height: 1.6; margin: 0; }
+.formula-footer__links { display: flex; gap: 22px; flex-wrap: wrap; }
+.formula-footer__links a { font-size: 13px; text-decoration: none; color: var(--color-text); }
+.formula-footer__copy { font-size: 12px; color: var(--color-muted); border-top: 1px solid var(--color-border); padding-top: 20px; margin: 0; }
+/* 2026-08-23 — 20.08-revizeler.md madde 2: sosyal ikonlar + çok sütunlu footer */
+.formula-footer__social { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.formula-footer__social a { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--color-border); color: var(--color-muted); transition: color .15s, border-color .15s, background .15s; }
+.formula-footer__social a:hover { color: var(--color-text); border-color: var(--color-text); background: var(--color-surface); }
+.formula-footer__social-icon { width: 17px; height: 17px; display: block; }
+.formula-footer__social--text a, .formula-footer__social--both a { width: auto; height: auto; border-radius: 999px; padding: 8px 16px; gap: 8px; font-size: 12px; font-weight: 700; text-decoration: none; }
+.formula-footer__column { min-width: 140px; }
+.formula-footer__column-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 12px; color: var(--color-text); }
+.formula-footer__column-links { display: flex; flex-direction: column; gap: 10px; }
+.formula-footer__column-links a { font-size: 13px; text-decoration: none; color: var(--color-muted); }
+.formula-footer__column-links a:hover { color: var(--color-text); }
+

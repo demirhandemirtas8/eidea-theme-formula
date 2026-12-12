@@ -1,0 +1,52 @@
+<section class="formula-bestsellers{% if section.settings.layout_style == 'carousel' %} formula-bestsellers--carousel{% elsif section.settings.layout_style == 'featured' %} formula-bestsellers--featured{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+    <a href="{{ section.settings.view_all_url | default: '/products' | escape }}">{{ section.settings.view_all_label | default: "Tümünü Gör" | escape }}</a>
+  </div>
+  <div class="formula-bestsellers__grid" style="--formula-bestsellers-cols: {{ section.settings.columns | default: 4 }}; --formula-bestsellers-cols-mobile: {{ section.settings.columns_mobile | default: 2 }}">
+    {% for block in section.blocks %}
+      {% if block.type == "product" %}
+        {% assign card_price = block.settings.price | default: "—" %}
+        {% render 'product-card', url: block.settings.url, image: block.settings.image, name: block.settings.name, price_formatted: card_price, badge: block.settings.badge, active_label: block.settings.active %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Çok Satanlar",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "grid", "options": [{"label":"Grid","value":"grid"},{"label":"Carousel","value":"carousel"},{"label":"Öne çıkan","value":"featured"}] },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Çok satanlar" },
+    { "type": "text", "id": "view_all_label", "label": "Tümünü Gör Metni", "default": "Tümünü Gör" },
+    { "type": "url", "id": "view_all_url", "label": "Tümünü Gör URL", "default": "/products" },
+    { "type": "range", "id": "columns", "label": "Sütun Sayısı (masaüstü)", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns_mobile", "label": "Sütun Sayısı (mobil)", "min": 1, "max": 3, "step": 1, "default": 2 },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Ürün",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Ürün Adı", "default": "Niasinamid Serum" },
+        { "type": "text", "id": "active", "label": "Aktif İçerik Etiketi", "default": "%10 Niasinamid" },
+        { "type": "text", "id": "price", "label": "Fiyat", "default": "₺349" },
+        { "type": "text", "id": "badge", "label": "Rozet (ops.)", "default": "" },
+        { "type": "url", "id": "url", "label": "Ürün URL", "default": "#" },
+        { "type": "image_picker", "id": "image", "label": "Görsel", "width": 900, "height": 1200 }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [{
+    "name": "Formula Çok Satanlar",
+    "blocks": [
+      { "type": "product", "settings": { "name": "Niasinamid Serum", "active": "%10 Niasinamid", "price": "₺349", "badge": "Çok Satan" } },
+      { "type": "product", "settings": { "name": "Hyalüronik Asit Serum", "active": "%2 Hyalüronik Asit", "price": "₺389", "badge": "" } },
+      { "type": "product", "settings": { "name": "Nazik Temizleyici Jel", "active": "pH 5.5", "price": "₺249", "badge": "Yeni" } },
+      { "type": "product", "settings": { "name": "SPF 50 Güneş Bakımı", "active": "Geniş Spektrum", "price": "₺299", "badge": "" } }
+    ]
+  }]
+}
+{% endschema %}

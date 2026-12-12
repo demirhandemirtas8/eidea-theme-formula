@@ -1,0 +1,43 @@
+<section{% if recommendations.performed %} class="formula-related{% if section.settings.layout_style == 'carousel' %} formula-related--carousel{% elsif section.settings.layout_style == 'compact' %} formula-related--compact{% endif %}@{revealAnimationClass}" style="--formula-related-cols: {{ section.settings.columns | default: 4 }}; --formula-related-cols-mobile: {{ section.settings.columns_mobile | default: 2 }}"{% endif %}>
+  {% if recommendations.performed %}
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  <div class="formula-related__grid">
+    {% assign related_card_style = section.settings.card_style | default: 'minimal' %}
+    {% for p in recommendations.products %}
+      {% assign related_price = p.price | money %}
+      {% if section.settings.show_vendor %}{% assign related_vendor = p.vendor %}{% else %}{% assign related_vendor = "" %}{% endif %}
+      {% if p.images.size > 0 %}{% assign related_image = p.images.first %}{% else %}{% assign related_image = "" %}{% endif %}
+      {% render 'product-card', url: p.url, image: related_image, name: p.title, price_formatted: related_price, vendor: related_vendor, card_style: related_card_style %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Formula İlgili Ürünler",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "grid",
+      "options": [
+        { "label": "Grid", "value": "grid" },
+        { "label": "Carousel", "value": "carousel" },
+        { "label": "Kompakt yatay satır", "value": "compact" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Bunları da Beğenebilirsin" },
+    { "type": "range", "id": "columns", "label": "Sütun Sayısı (masaüstü)", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns_mobile", "label": "Sütun Sayısı (mobil)", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "select", "id": "card_style", "label": "Kart Stili", "default": "minimal",
+      "options": [
+        { "label": "Minimal", "value": "minimal" },
+        { "label": "Çerçeveli", "value": "bordered" },
+        { "label": "Gölgeli", "value": "shadow" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_vendor", "label": "Marka göster", "default": false },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula İlgili Ürünler" }]
+}
+{% endschema %}

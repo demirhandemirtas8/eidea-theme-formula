@@ -1,0 +1,43 @@
+<section class="formula-philosophy@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <p class="formula-philosophy__statement">{{ section.settings.statement | default: "Az bileşen. Kanıtlanmış aktifler. Her zaman şeffaf." | escape }}</p>
+  <div class="formula-philosophy__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "value" %}
+        <div class="formula-value">
+          <span class="formula-value__icon" aria-hidden="true">{{ block.settings.icon | default: "✓" | escape }}</span>
+          <p class="formula-value__title">{{ block.settings.title | default: "Değer" | escape }}</p>
+          <p class="formula-value__text">{{ block.settings.text | escape }}</p>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Felsefe",
+  "settings": [
+    { "type": "textarea", "id": "statement", "label": "Ana Cümle", "default": "Az bileşen. Kanıtlanmış aktifler. Her zaman şeffaf." },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Değer",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Glif", "default": "✓" },
+        { "type": "text", "id": "title", "label": "Başlık", "default": "Vegan" },
+        { "type": "text", "id": "text", "label": "Açıklama", "default": "Hiçbir üründe hayvansal içerik yok." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{
+    "name": "Formula Felsefe",
+    "blocks": [
+      { "type": "value", "settings": { "icon": "✓", "title": "Vegan", "text": "Hiçbir üründe hayvansal içerik yok." } },
+      { "type": "value", "settings": { "icon": "◆", "title": "Dermatolojik Test", "text": "Tüm formüller bağımsız laboratuvarda test edilir." } },
+      { "type": "value", "settings": { "icon": "○", "title": "Şeffaf Etiket", "text": "Her aktifin oranını ambalajda görürsün." } }
+    ]
+  }]
+}
+{% endschema %}

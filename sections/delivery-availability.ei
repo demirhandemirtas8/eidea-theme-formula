@@ -1,0 +1,40 @@
+<section class="formula-delivery@{revealAnimationClass}" data-delivery-root>
+  <div class="formula-delivery__content">
+    {% if section.settings.eyebrow != blank %}<p class="formula-delivery__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+    <form data-delivery-form>
+      <label for="delivery-postcode-{{ section.id }}">{{ section.settings.postcode_label | default: "Posta kodu" | escape }}</label>
+      <div><input id="delivery-postcode-{{ section.id }}" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required />{% if section.settings.button_label != blank %}<button type="submit">{{ section.settings.button_label | escape }}</button>{% endif %}</div>
+    </form>
+    <div class="formula-delivery__result" data-delivery-result hidden aria-live="polite">
+      {% if section.settings.estimate_text != blank %}<strong>{{ section.settings.estimate_text | escape }}</strong>{% endif %}
+      {% if section.settings.disclaimer != blank %}<p>{{ section.settings.disclaimer | escape }}</p>{% endif %}
+    </div>
+  </div>
+  <script>
+    (function () {
+      var root = document.currentScript.closest(".formula-delivery");
+      if (!root) return;
+      var form = root.querySelector("[data-delivery-form]");
+      var result = root.querySelector("[data-delivery-result]");
+      if (!form || !result) return;
+      form.addEventListener("submit", function (event) { event.preventDefault(); if (form.checkValidity()) result.hidden = false; });
+    })();
+  </script>
+</section>
+{% schema %}
+{
+  "name": "Formula Teslimat Bilgisi",
+  "settings": [
+    { "type": "text", "id": "postcode_label", "label": "Posta Kodu Etiketi", "default": "Posta kodu" },
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "Teslimat" },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Teslimat Süresini Görün" },
+    { "type": "textarea", "id": "description", "label": "Açıklama (ops.)", "default": "Posta kodunuzu girerek mağazanın genel teslimat bilgisini görüntüleyin." },
+    { "type": "text", "id": "button_label", "label": "Buton", "default": "Bilgiyi Göster" },
+    { "type": "text", "id": "estimate_text", "label": "Genel Tahmin", "default": "Tahmini teslimat: 2–5 iş günü" },
+    { "type": "textarea", "id": "disclaimer", "label": "Bilgilendirme Notu", "default": "Bu süre posta koduna göre doğrulanmaz; kesin seçenekler ödeme adımında gösterilir." },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Teslimat Bilgisi" }]
+}
+{% endschema %}

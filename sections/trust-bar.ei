@@ -1,0 +1,41 @@
+<section class="formula-trust@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-trust__row">
+    {% for block in section.blocks %}
+      {% if block.type == "badge" %}
+        <div class="formula-trust-badge">
+          <span class="formula-trust-badge__icon" aria-hidden="true">{{ block.settings.icon | default: "✓" | escape }}</span>
+          <span class="formula-trust-badge__label">{{ block.settings.label | default: "Rozet" | escape }}</span>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Güven Rozetleri",
+  "settings": [@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Rozet",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Glif", "default": "✓" },
+        { "type": "text", "id": "label", "label": "Etiket", "default": "Dermatolojik Test" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [{
+    "name": "Formula Güven Rozetleri",
+    "blocks": [
+      { "type": "badge", "settings": { "icon": "✓", "label": "Dermatolojik Test Edildi" } },
+      { "type": "badge", "settings": { "icon": "◆", "label": "Vegan" } },
+      { "type": "badge", "settings": { "icon": "●", "label": "Kruelti-Free" } },
+      { "type": "badge", "settings": { "icon": "○", "label": "Geri Dönüştürülebilir Ambalaj" } },
+      { "type": "badge", "settings": { "icon": "▲", "label": "Şeffaf Etiket" } }
+    ]
+  }]
+}
+{% endschema %}

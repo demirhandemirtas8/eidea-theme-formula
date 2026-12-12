@@ -1,0 +1,82 @@
+<section class="formula-collection-list formula-collection-list--hover-{{ section.settings.hover_effect | default: 'zoom' }}{% if section.settings.layout_style == 'carousel' %} formula-collection-list--carousel{% elsif section.settings.layout_style == 'circles' %} formula-collection-list--circles{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  <div class="formula-collection-list__grid" style="--formula-collection-cols: {{ section.settings.columns | default: 3 }}; --formula-collection-cols-mobile: {{ section.settings.columns_mobile | default: 2 }}; --formula-collection-gap: {{ section.settings.gap | default: 24 }}px">
+    {% for block in section.blocks %}
+      {% if block.type == "collection" and block.settings.collection != blank %}
+        <a class="formula-collection-card formula-collection-card--{% if section.settings.layout_style == 'circles' %}circle{% else %}{{ section.settings.card_style | default: 'below' }}{% endif %}" href="{{ block.settings.collection.url | escape }}">
+          <div class="formula-collection-card__media" style="border-radius: {% if section.settings.layout_style == 'circles' %}999{% else %}{{ section.settings.image_shape | default: 14 }}{% endif %}px">
+            {% if block.settings.collection.image != blank %}
+              {{ block.settings.collection.image | image_tag: block.settings.collection.title, '(max-width: 749px) 45vw, 22vw', false, '450,675,900' }}
+            {% else %}
+              <div class="formula-collection-card__placeholder" aria-hidden="true"></div>
+            {% endif %}
+            {% if section.settings.card_style == 'overlay' and section.settings.layout_style != 'circles' %}<div class="formula-collection-card__scrim" aria-hidden="true"></div>{% endif %}
+          </div>
+          <div class="formula-collection-card__copy">
+            <p class="formula-collection-card__title">{{ block.settings.collection.title | escape }}</p>
+            {% if block.settings.collection.description != blank and section.settings.layout_style != 'circles' %}<p class="formula-collection-card__sub">{{ block.settings.collection.description | escape }}</p>{% endif %}
+          </div>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Koleksiyon Listesi",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "grid",
+      "options": [
+        { "label": "Grid", "value": "grid" },
+        { "label": "Carousel", "value": "carousel" },
+        { "label": "Dairesel ikonlar", "value": "circles" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Koleksiyonlar" },
+    { "type": "select", "id": "columns", "label": "Sütun Sayısı (masaüstü)", "default": "3",
+      "options": [
+        { "label": "2 sütun", "value": "2" },
+        { "label": "3 sütun", "value": "3" },
+        { "label": "4 sütun", "value": "4" }
+      ]
+    },
+    { "type": "range", "id": "columns_mobile", "label": "Sütun Sayısı (mobil)", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "range", "id": "gap", "label": "Kartlar Arası Boşluk (px)", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "select", "id": "card_style", "label": "Kart Stili", "default": "below",
+      "options": [
+        { "label": "Başlık görselin altında", "value": "below" },
+        { "label": "Başlık görselin üzerinde (kaplamalı)", "value": "overlay" }
+      ]
+    },
+    { "type": "select", "id": "hover_effect", "label": "Üzerine Gelince Efekt", "default": "zoom",
+      "options": [
+        { "label": "Yakınlaştır", "value": "zoom" },
+        { "label": "Yukarı Kalk", "value": "lift" },
+        { "label": "Yok", "value": "none" }
+      ]
+    },
+    { "type": "select", "id": "image_shape", "label": "Görsel Şekli", "default": "14",
+      "options": [
+        { "label": "Köşeli", "value": "0" },
+        { "label": "Yumuşak", "value": "14" },
+        { "label": "Yuvarlak", "value": "28" },
+        { "label": "Oval", "value": "56" }
+      ]
+    },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Koleksiyon",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Koleksiyon" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Formula Koleksiyon Listesi" }]
+}
+{% endschema %}

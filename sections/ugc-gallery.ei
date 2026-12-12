@@ -1,0 +1,68 @@
+<section class="formula-ugc{% if section.settings.layout_style == 'masonry' %} formula-ugc--masonry{% elsif section.settings.layout_style == 'scroll' %} formula-ugc--scroll{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  {% if section.settings.title != blank %}<div class="formula-section-head"><h2>{{ section.settings.title | escape }}</h2></div>{% endif %}
+  <div class="formula-ugc__grid" style="--formula-ugc-cols: {{ section.settings.columns | default: 4 }}; --formula-ugc-cols-mobile: {{ section.settings.columns_mobile | default: 2 }}">
+    {% for block in section.blocks %}
+      {% if block.type == "post" %}
+        <div class="formula-ugc-card">
+          {% if block.settings.image != blank %}<div class="formula-ugc-card__media">{{ block.settings.image | image_tag: block.settings.author, '(max-width: 749px) 45vw, 22vw', false, '300,450,600' }}</div>{% endif %}
+          <div class="formula-ugc-card__body">
+            {% if block.settings.rating != blank %}<p class="formula-ugc-card__rating">{{ block.settings.rating }}</p>{% endif %}
+            {% if block.settings.caption != blank %}<p class="formula-ugc-card__caption">{{ block.settings.caption | escape }}</p>{% endif %}
+            {% if block.settings.author != blank %}<p class="formula-ugc-card__author">{{ block.settings.author | escape }}</p>{% endif %}
+            {% if block.settings.product_name != blank %}<a class="formula-ugc-card__product" href="{{ block.settings.product_url | default: '#' | escape }}">{{ block.settings.product_name | escape }} →</a>{% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Kullanıcı İçerikleri",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık (ops.)", "default": "Müşterilerimizden" },
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "grid",
+      "options": [
+        { "label": "Grid", "value": "grid" },
+        { "label": "Masonry (kesişik yükseklik)", "value": "masonry" },
+        { "label": "Yatay akış", "value": "scroll" }
+      ]
+    },
+    { "type": "range", "id": "columns", "label": "Sütun Sayısı (masaüstü)", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns_mobile", "label": "Sütun Sayısı (mobil)", "min": 1, "max": 3, "step": 1, "default": 2 },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "post",
+      "name": "Gönderi",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Fotoğraf", "width": 800, "height": 800 },
+        { "type": "text", "id": "author", "label": "Kullanıcı Adı", "default": "@kullanici" },
+        { "type": "textarea", "id": "caption", "label": "Kısa Metin (ops.)", "default": "" },
+        { "type": "select", "id": "rating", "label": "Puan (ops.)", "default": "",
+          "options": [
+            { "label": "Gösterme", "value": "" },
+            { "label": "★☆☆☆☆", "value": "★☆☆☆☆" },
+            { "label": "★★☆☆☆", "value": "★★☆☆☆" },
+            { "label": "★★★☆☆", "value": "★★★☆☆" },
+            { "label": "★★★★☆", "value": "★★★★☆" },
+            { "label": "★★★★★", "value": "★★★★★" }
+          ]
+        },
+        { "type": "text", "id": "product_name", "label": "İlgili Ürün Adı (ops.)", "default": "" },
+        { "type": "url", "id": "product_url", "label": "İlgili Ürün URL", "default": "#" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [{
+    "name": "Formula Kullanıcı İçerikleri",
+    "blocks": [
+      { "type": "post", "settings": { "author": "@elifyy", "caption": "Rutinimin vazgeçilmezi oldu.", "rating": "★★★★★", "product_name": "Niasinamid Serum" } },
+      { "type": "post", "settings": { "author": "@denizk", "caption": "Cildim çok daha dengeli.", "rating": "★★★★☆" } },
+      { "type": "post", "settings": { "author": "@asli.t", "caption": "Kokusunu ve dokusunu çok sevdim.", "rating": "★★★★★" } }
+    ]
+  }]
+}
+{% endschema %}

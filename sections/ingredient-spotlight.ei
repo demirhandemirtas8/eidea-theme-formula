@@ -1,0 +1,52 @@
+<section class="formula-ingredients@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  {% if section.settings.subtitle != blank %}<p class="formula-ingredients__sub">{{ section.settings.subtitle | escape }}</p>{% endif %}
+  <div class="formula-ingredients__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "ingredient" %}
+        <div class="formula-ingredient-card">
+          <div class="formula-ingredient-card__top">
+            <span class="formula-ingredient-card__icon" aria-hidden="true">{{ block.settings.icon | default: "◆" | escape }}</span>
+            {% if block.settings.percent != blank %}<span class="formula-ingredient-card__percent">{{ block.settings.percent | escape }}</span>{% endif %}
+          </div>
+          <p class="formula-ingredient-card__name">{{ block.settings.name | default: "Aktif İçerik" | escape }}</p>
+          {% if block.settings.description != blank %}<p class="formula-ingredient-card__desc">{{ block.settings.description | escape }}</p>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Aktif İçerik Vitrini",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Aktif İçerikler" },
+    { "type": "text", "id": "subtitle", "label": "Alt Metin (ops.)", "default": "Her formülde ne olduğunu, ne kadar olduğunu görürsün." },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "Aktif İçerik",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Glif", "default": "◆" },
+        { "type": "text", "id": "name", "label": "İçerik Adı", "default": "Niasinamid" },
+        { "type": "text", "id": "percent", "label": "Oran", "default": "%10" },
+        { "type": "textarea", "id": "description", "label": "Açıklama", "default": "Ten tonunu eşitler, gözenek görünümünü azaltır." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{
+    "name": "Formula Aktif İçerik Vitrini",
+    "blocks": [
+      { "type": "ingredient", "settings": { "icon": "◆", "name": "Niasinamid", "percent": "%10", "description": "Ten tonunu eşitler, gözenek görünümünü azaltır." } },
+      { "type": "ingredient", "settings": { "icon": "●", "name": "Hyalüronik Asit", "percent": "%2", "description": "Yoğun nem bağlar, cildi dolgunlaştırır." } },
+      { "type": "ingredient", "settings": { "icon": "▲", "name": "Retinol", "percent": "%0.3", "description": "Yenilenmeyi hızlandırır, ince çizgileri azaltır." } },
+      { "type": "ingredient", "settings": { "icon": "◇", "name": "Vitamin C", "percent": "%15", "description": "Aydınlatır, serbest radikallere karşı korur." } }
+    ]
+  }]
+}
+{% endschema %}

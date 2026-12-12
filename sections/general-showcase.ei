@@ -1,0 +1,52 @@
+<section class="formula-showcase{% if section.settings.layout == 'image_right' %} formula-showcase--reverse{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-showcase__media" style="border-radius: {{ section.settings.image_shape | default: 18 }}px">
+    {% if section.settings.image != blank %}
+      <picture>
+        {% if section.settings.mobile_image != blank %}<source media="(max-width: 767px)" srcset="{{ section.settings.mobile_image | img_url: '450x' }} 1x, {{ section.settings.mobile_image | img_url: '675x' }} 1.5x, {{ section.settings.mobile_image | img_url: '900x' }} 2x" />{% endif %}
+        @{imageEffectStyleAssign section.settings formula_general_showcase_style}{{ section.settings.image | image_tag: section.settings.title, '(max-width: 749px) 90vw, 50vw', false, '700,1050,1400', '', formula_general_showcase_style }}
+      </picture>
+    {% else %}
+      <div class="formula-showcase__placeholder" aria-hidden="true"></div>
+    {% endif %}
+    @{imageEffectOverlay section.settings}
+  </div>
+  <div class="formula-showcase__copy">
+    {% if section.settings.eyebrow != blank %}<p class="formula-showcase__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h2 class="formula-showcase__title">{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.subtitle != blank %}<p class="formula-showcase__sub">{{ section.settings.subtitle | escape }}</p>{% endif %}
+    {% if section.settings.cta_url != blank %}
+      <a class="formula-btn formula-btn--solid" href="{{ section.settings.cta_url | escape }}">{{ section.settings.cta_label | default: "Keşfet" | escape }}</a>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Genel Vitrin",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "" },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Yeni Sezon" },
+    { "type": "textarea", "id": "subtitle", "label": "Alt Metin", "default": "" },
+    { "type": "image_picker", "id": "image", "label": "Görsel", "width": 1500, "height": 1200 },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobil Görsel (ops.)", "width": 900, "height": 720,
+      "info": "Sadece telefon genişliğinde bu görsel kullanılır — boş bırakılırsa masaüstü görseli küçültülerek gösterilir." },
+    { "type": "select", "id": "layout", "label": "Yerleşim", "default": "image_left",
+      "options": [
+        { "label": "Görsel solda", "value": "image_left" },
+        { "label": "Görsel sağda", "value": "image_right" }
+      ]
+    },
+    { "type": "select", "id": "image_shape", "label": "Görsel Şekli", "default": "18",
+      "options": [
+        { "label": "Köşeli", "value": "0" },
+        { "label": "Yumuşak", "value": "18" },
+        { "label": "Yuvarlak", "value": "32" },
+        { "label": "Oval", "value": "64" }
+      ]
+    },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni", "default": "Keşfet" },
+    { "type": "url", "id": "cta_url", "label": "Buton Bağlantısı", "default": "" },@{imageEffectSchemaFields},@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Genel Vitrin" }]
+}
+{% endschema %}

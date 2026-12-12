@@ -1,0 +1,23 @@
+<section class="formula-404@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <p class="formula-404__code" aria-hidden="true">404</p>
+  <h1 class="formula-404__title">{{ section.settings.title | default: "Bu sayfa bulunamadı" | escape }}</h1>
+  <p class="formula-404__sub">{{ section.settings.subtitle | default: "Aradığın sayfa taşınmış ya da hiç var olmamış olabilir." | escape }}</p>
+  <div class="formula-404__actions">
+    <a class="formula-btn formula-btn--solid" href="{{ section.settings.cta_url | default: '/' | escape }}">{{ section.settings.cta_label | default: "Ana Sayfaya Dön" | escape }}</a>
+    <a class="formula-btn formula-btn--ghost" href="/products">{{ section.settings.secondary_label | default: "Tüm Ürünler" | escape }}</a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula 404",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Bu sayfa bulunamadı" },
+    { "type": "textarea", "id": "subtitle", "label": "Alt Metin", "default": "Aradığın sayfa taşınmış ya da hiç var olmamış olabilir." },
+    { "type": "text", "id": "cta_label", "label": "Ana Buton Metni", "default": "Ana Sayfaya Dön" },
+    { "type": "url", "id": "cta_url", "label": "Ana Buton URL", "default": "/" },
+    { "type": "text", "id": "secondary_label", "label": "İkincil Buton Metni", "default": "Tüm Ürünler" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula 404" }]
+}
+{% endschema %}

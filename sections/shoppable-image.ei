@@ -1,0 +1,87 @@
+<section class="formula-shoppable-image{% if section.settings.image_ratio == 'portrait' %} formula-shoppable-image--portrait{% elsif section.settings.image_ratio == 'landscape' %} formula-shoppable-image--landscape{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="{% if section.settings.bg_color != blank %}background:{{ section.settings.bg_color }};{% endif %}{% if section.settings.text_color != blank %}color:{{ section.settings.text_color }};{% endif %}@{sectionSpacingStyle}">
+  {% if section.settings.title != blank %}<h2 class="formula-shoppable-image__title">{{ section.settings.title | escape }}</h2>{% endif %}
+  <div class="formula-shoppable-image__stage">
+    {% if section.settings.image != blank %}
+      {%- assign formula_shoppable_alt = section.settings.title | default: '' -%}{{ section.settings.image | image_tag: formula_shoppable_alt, '(max-width: 749px) 100vw, 60vw', false, '700,1050,1400', 'formula-shoppable-image__media' }}
+    {% endif %}
+    {% for block in section.blocks %}
+      {% if block.type == "hotspot" and block.settings.product != blank %}
+        <button type="button" class="formula-shoppable-image__dot" style="left:{{ block.settings.position_x | default: 50 }}%;top:{{ block.settings.position_y | default: 50 }}%;{% if section.settings.dot_color != blank %}background:{{ section.settings.dot_color }};{% endif %}" data-hotspot-toggle aria-expanded="false" aria-label="{{ block.settings.product.title | escape }}">
+          <span class="formula-shoppable-image__dot-pulse" style="{% if section.settings.dot_color != blank %}background:{{ section.settings.dot_color }};{% endif %}"></span>
+        </button>
+        <div class="formula-shoppable-image__card" style="left:{{ block.settings.position_x | default: 50 }}%;top:{{ block.settings.position_y | default: 50 }}%" data-hotspot-card hidden>
+          {% if block.settings.product.image != blank %}{{ block.settings.product.image | image_tag: block.settings.product.title, '80px', false, '80,120,160', 'formula-shoppable-image__card-media' }}{% endif %}
+          <div class="formula-shoppable-image__card-body">
+            {% if block.settings.badge != blank %}<span class="formula-shoppable-image__card-badge">{{ block.settings.badge | escape }}</span>{% endif %}
+            <p class="formula-shoppable-image__card-name">{{ block.settings.product.title | escape }}</p>
+            {% if block.settings.product.price != blank %}<p class="formula-shoppable-image__card-price">{{ block.settings.product.price | money }}</p>{% endif %}
+            <a class="formula-shoppable-image__card-link" href="{{ block.settings.product.url | escape }}">{{ section.settings.product_link_label | default: "Ürünü Gör" | escape }}</a>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <script>
+    (function () {
+      var root = document.currentScript.closest(".formula-shoppable-image");
+      if (!root) return;
+      var stage = root.querySelector(".formula-shoppable-image__stage");
+      if (!stage) return;
+      var toggles = stage.querySelectorAll("[data-hotspot-toggle]");
+      function closeAll(except) {
+        toggles.forEach(function (btn) {
+          if (btn === except) return;
+          btn.setAttribute("aria-expanded", "false");
+          var card = btn.nextElementSibling;
+          if (card) card.hidden = true;
+        });
+      }
+      toggles.forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var card = btn.nextElementSibling;
+          var isOpen = btn.getAttribute("aria-expanded") === "true";
+          closeAll(btn);
+          if (card) card.hidden = isOpen;
+          btn.setAttribute("aria-expanded", isOpen ? "false" : "true");
+        });
+      });
+      document.addEventListener("click", function () { closeAll(null); });
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Alışveriş Yapılabilir Görsel",
+  "settings": [
+    { "type": "text", "id": "product_link_label", "label": "Ürün Bağlantısı", "default": "Ürünü Gör" },
+    { "type": "text", "id": "title", "label": "Başlık (ops.)", "default": "Görünümü Satın Al" },
+    { "type": "image_picker", "id": "image", "label": "Ana Görsel" },
+    { "type": "select", "id": "image_ratio", "label": "Görsel Oranı", "default": "square",
+      "options": [
+        { "label": "Kare", "value": "square" },
+        { "label": "Dikey (portre)", "value": "portrait" },
+        { "label": "Yatay", "value": "landscape" }
+      ]
+    },
+    { "type": "color", "id": "bg_color", "label": "Arka plan (boş = tema rengi)" },
+    { "type": "color", "id": "text_color", "label": "Metin rengi (boş = tema rengi)" },
+    { "type": "color", "id": "dot_color", "label": "Nokta rengi", "default": "#111111" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Ürün Noktası",
+      "settings": [
+        { "type": "range", "id": "position_x", "label": "Yatay Konum (%)", "min": 0, "max": 100, "step": 1, "default": 50 },
+        { "type": "range", "id": "position_y", "label": "Dikey Konum (%)", "min": 0, "max": 100, "step": 1, "default": 50 },
+        { "type": "product", "id": "product", "label": "Ürün (arayıp seçin)" },
+        { "type": "text", "id": "badge", "label": "Rozet (ops.)", "default": "" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [{ "name": "Formula Alışveriş Yapılabilir Görsel" }]
+}
+{% endschema %}

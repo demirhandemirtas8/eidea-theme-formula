@@ -1,0 +1,81 @@
+<section class="formula-hero{% if section.settings.layout_style == 'overlay' %} formula-hero--overlay{% elsif section.settings.layout_style == 'centered' %} formula-hero--centered{% endif %}{% if section.settings.image_side == 'right' and section.settings.layout_style == 'split' %} formula-hero--reverse{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="{% if section.settings.bg_color != blank %}background:{{ section.settings.bg_color }};{% endif %}{% if section.settings.min_height %}min-height:{{ section.settings.min_height }}px;{% endif %}@{sectionSpacingStyle}">
+  <div class="formula-hero__copy" style="{% if section.settings.text_color != blank %}color:{{ section.settings.text_color }};{% endif %}text-align:{{ section.settings.content_align | default: 'left' }}">
+    {% if section.settings.eyebrow != blank %}<p class="formula-hero__eyebrow"{% if section.settings.eyebrow_color != blank %} style="color:{{ section.settings.eyebrow_color }}"{% endif %}>{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h1 class="formula-hero__title">{{ section.settings.title | escape }}</h1>{% endif %}
+    {% if section.settings.subtitle != blank %}<p class="formula-hero__sub">{{ section.settings.subtitle | escape }}</p>{% endif %}
+    <div class="formula-hero__actions" style="justify-content:{% if section.settings.content_align == 'center' %}center{% else %}flex-start{% endif %}">
+      {% if section.settings.cta_label != blank %}<a class="formula-btn formula-btn--solid" href="{{ section.settings.cta_url | default: '/products' | escape }}">{{ section.settings.cta_label | escape }}</a>{% endif %}
+      {% if section.settings.quiz_label != blank %}<a class="formula-btn formula-btn--ghost" href="{{ section.settings.quiz_url | default: '/pages/cilt-analizi' | escape }}">{{ section.settings.quiz_label | escape }}</a>{% endif %}
+    </div>
+  </div>
+  {% unless section.settings.layout_style == 'centered' %}
+  <div class="formula-hero__media">
+    {% if section.settings.image != blank %}
+      <picture>
+        {% if section.settings.mobile_image != blank %}<source media="(max-width: 767px)" srcset="{{ section.settings.mobile_image | img_url: '450x' }} 1x, {{ section.settings.mobile_image | img_url: '675x' }} 1.5x, {{ section.settings.mobile_image | img_url: '900x' }} 2x" />{% endif %}
+        {%- assign formula_hero_position = section.settings.image_position | default: 'center' -%}
+        {%- assign formula_hero_opacity = section.settings.image_opacity | default: 100 -%}
+        {%- assign formula_hero_blur = section.settings.image_blur | default: 0 -%}
+        {%- assign formula_hero_grayscale = section.settings.image_grayscale | default: 0 -%}
+        {%- assign formula_hero_brightness = section.settings.image_brightness | default: 100 -%}
+        {%- assign formula_hero_style = 'object-position: ' | append: formula_hero_position | append: ';opacity:' | append: formula_hero_opacity | append: '%;filter:blur(' | append: formula_hero_blur | append: 'px) grayscale(' | append: formula_hero_grayscale | append: '%) brightness(' | append: formula_hero_brightness | append: '%)' -%}
+        {{ section.settings.image | image_tag: section.settings.title, '100vw', true, '600,900,1200', '', formula_hero_style }}
+      </picture>
+    {% else %}
+      <div class="formula-hero__placeholder" aria-hidden="true"></div>
+    {% endif %}
+    {% if section.settings.layout_style == 'overlay' %}
+      <div class="formula-hero__scrim" style="background:linear-gradient(to top, rgba(0,0,0,{{ section.settings.overlay_opacity | default: 45 | divided_by: 100.0 }}), rgba(0,0,0,0) 60%);"></div>
+    {% endif %}
+    @{imageEffectOverlay section.settings}
+  </div>
+  {% endunless %}
+</section>
+
+{% schema %}
+{
+  "name": "Formula Hero",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Görünüm", "default": "split",
+      "options": [
+        { "label": "Bölünmüş (görsel + metin)", "value": "split" },
+        { "label": "Tam genişlik görsel + metin üstte", "value": "overlay" },
+        { "label": "Ortalanmış metin (görselsiz)", "value": "centered" }
+      ]
+    },
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket", "default": "Az bileşen, yüksek standart" },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Cildin ne istiyorsa, sadece o." },
+    { "type": "textarea", "id": "subtitle", "label": "Alt Metin", "default": "Şeffaf formüller, kanıtlanmış aktifler. Her ürünün etiketinde ne olduğunu, neden orada olduğunu görürsün." },
+    { "type": "text", "id": "cta_label", "label": "Ana Buton Metni", "default": "Ürünleri Keşfet" },
+    { "type": "url", "id": "cta_url", "label": "Ana Buton URL", "default": "/products" },
+    { "type": "text", "id": "quiz_label", "label": "İkincil Buton Metni", "default": "Cildini Tanı →" },
+    { "type": "url", "id": "quiz_url", "label": "İkincil Buton URL", "default": "/pages/cilt-analizi" },
+    { "type": "header", "id": "hero_media", "label": "Görsel (Bölünmüş / Tam genişlik)" },
+    { "type": "image_picker", "id": "image", "label": "Görsel", "width": 1200, "height": 560 },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobil Görsel (ops.)", "width": 800, "height": 1000,
+      "info": "Sadece telefon genişliğinde bu görsel kullanılır — boş bırakılırsa masaüstü görseli küçültülerek gösterilir." },
+    { "type": "select", "id": "image_position", "label": "Görsel Konumu (kırpma odağı)", "default": "center",
+      "options": [
+        { "label": "Orta", "value": "center" },
+        { "label": "Üst", "value": "top" },
+        { "label": "Alt", "value": "bottom" },
+        { "label": "Sol", "value": "left" },
+        { "label": "Sağ", "value": "right" }
+      ]
+    },
+    { "type": "select", "id": "image_side", "label": "Görsel Yönü (yalnız Bölünmüş)", "default": "right",
+      "options": [ { "label": "Sağda", "value": "right" }, { "label": "Solda", "value": "left" } ]
+    },
+    { "type": "range", "id": "overlay_opacity", "label": "Karartma yoğunluğu (yalnız Tam genişlik)", "min": 0, "max": 80, "step": 5, "default": 45 },
+    { "type": "header", "id": "hero_layout", "label": "Yerleşim ve Renk" },
+    { "type": "select", "id": "content_align", "label": "Metin hizası", "default": "left",
+      "options": [ { "label": "Sol", "value": "left" }, { "label": "Orta", "value": "center" } ]
+    },
+    { "type": "range", "id": "min_height", "label": "Minimum yükseklik (px)", "min": 320, "max": 900, "step": 20, "default": 560 },
+    { "type": "color", "id": "bg_color", "label": "Arka plan (boş = tema rengi)" },
+    { "type": "color", "id": "text_color", "label": "Metin rengi (boş = tema rengi)" },
+    { "type": "color", "id": "eyebrow_color", "label": "Üst etiket rengi (boş = vurgu rengi)" },@{imageEffectSchemaFields},@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Hero" }]
+}
+{% endschema %}

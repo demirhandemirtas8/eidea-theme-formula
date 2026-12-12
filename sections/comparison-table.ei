@@ -1,0 +1,110 @@
+<section class="formula-compare{% if section.settings.layout_style == 'cards' %} formula-compare--cards{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  {% if section.settings.layout_style == 'cards' %}
+    <div class="formula-compare__cards">
+      {% for eiblk in section.blocks %}
+        {% if eiblk.type == "product" %}
+          <a class="formula-compare-card" href="{{ eiblk.settings.url | default: '#' | escape }}">
+            {% if eiblk.settings.image != blank %}
+              <div class="formula-compare-card__media">{{ eiblk.settings.image | image_tag: eiblk.settings.name, '(max-width: 749px) 45vw, 22vw', false, '250,375,500' }}</div>
+            {% endif %}
+            <p class="formula-compare-card__name">{{ eiblk.settings.name | default: "Ürün" | escape }}</p>
+            <dl class="formula-compare-card__specs">
+              {% if section.settings.feature1_label != blank %}<div><dt>{{ section.settings.feature1_label | escape }}</dt><dd>{{ eiblk.settings.feature1_value | default: "—" | escape }}</dd></div>{% endif %}
+              {% if section.settings.feature2_label != blank %}<div><dt>{{ section.settings.feature2_label | escape }}</dt><dd>{{ eiblk.settings.feature2_value | default: "—" | escape }}</dd></div>{% endif %}
+              {% if section.settings.feature3_label != blank %}<div><dt>{{ section.settings.feature3_label | escape }}</dt><dd>{{ eiblk.settings.feature3_value | default: "—" | escape }}</dd></div>{% endif %}
+              {% if section.settings.feature4_label != blank %}<div><dt>{{ section.settings.feature4_label | escape }}</dt><dd>{{ eiblk.settings.feature4_value | default: "—" | escape }}</dd></div>{% endif %}
+            </dl>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="formula-compare__scroll">
+      <div class="formula-compare__table" style="--formula-compare-cols: {{ section.blocks.size }}">
+        <div class="formula-compare__row formula-compare__row--head">
+          <div class="formula-compare__cell formula-compare__cell--label"></div>
+          {% for eiblk in section.blocks %}
+            {% if eiblk.type == "product" %}
+              <a class="formula-compare__cell formula-compare__cell--product" href="{{ eiblk.settings.url | default: '#' | escape }}">
+                {% if eiblk.settings.image != blank %}
+                  {{ eiblk.settings.image | image_tag: eiblk.settings.name, '(max-width: 749px) 30vw, 15vw', false, '150,225,300' }}
+                {% endif %}
+                <p>{{ eiblk.settings.name | default: "Ürün" | escape }}</p>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% if section.settings.feature1_label != blank %}
+          <div class="formula-compare__row">
+            <div class="formula-compare__cell formula-compare__cell--label">{{ section.settings.feature1_label | escape }}</div>
+            {% for eiblk in section.blocks %}{% if eiblk.type == "product" %}<div class="formula-compare__cell">{{ eiblk.settings.feature1_value | default: "—" | escape }}</div>{% endif %}{% endfor %}
+          </div>
+        {% endif %}
+        {% if section.settings.feature2_label != blank %}
+          <div class="formula-compare__row">
+            <div class="formula-compare__cell formula-compare__cell--label">{{ section.settings.feature2_label | escape }}</div>
+            {% for eiblk in section.blocks %}{% if eiblk.type == "product" %}<div class="formula-compare__cell">{{ eiblk.settings.feature2_value | default: "—" | escape }}</div>{% endif %}{% endfor %}
+          </div>
+        {% endif %}
+        {% if section.settings.feature3_label != blank %}
+          <div class="formula-compare__row">
+            <div class="formula-compare__cell formula-compare__cell--label">{{ section.settings.feature3_label | escape }}</div>
+            {% for eiblk in section.blocks %}{% if eiblk.type == "product" %}<div class="formula-compare__cell">{{ eiblk.settings.feature3_value | default: "—" | escape }}</div>{% endif %}{% endfor %}
+          </div>
+        {% endif %}
+        {% if section.settings.feature4_label != blank %}
+          <div class="formula-compare__row">
+            <div class="formula-compare__cell formula-compare__cell--label">{{ section.settings.feature4_label | escape }}</div>
+            {% for eiblk in section.blocks %}{% if eiblk.type == "product" %}<div class="formula-compare__cell">{{ eiblk.settings.feature4_value | default: "—" | escape }}</div>{% endif %}{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Formula Karşılaştırma Tablosu",
+  "settings": [
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "table",
+      "options": [
+        { "label": "Klasik tablo", "value": "table" },
+        { "label": "Ürün kartları (mobil dostu)", "value": "cards" }
+      ]
+    },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Ürünleri Karşılaştır" },
+    { "type": "text", "id": "feature1_label", "label": "1. Satır Etiketi", "default": "Cilt Tipi" },
+    { "type": "text", "id": "feature2_label", "label": "2. Satır Etiketi", "default": "Ana Aktif" },
+    { "type": "text", "id": "feature3_label", "label": "3. Satır Etiketi", "default": "Kullanım Sıklığı" },
+    { "type": "text", "id": "feature4_label", "label": "4. Satır Etiketi (ops.)", "default": "Fiyat" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Ürün",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Görsel", "width": 800, "height": 800 },
+        { "type": "text", "id": "name", "label": "Ürün Adı", "default": "Niasinamid Serum" },
+        { "type": "url", "id": "url", "label": "Ürün URL", "default": "#" },
+        { "type": "text", "id": "feature1_value", "label": "1. Satır Değeri", "default": "Tüm Cilt Tipleri" },
+        { "type": "text", "id": "feature2_value", "label": "2. Satır Değeri", "default": "%10 Niasinamid" },
+        { "type": "text", "id": "feature3_value", "label": "3. Satır Değeri", "default": "Günde 2 kez" },
+        { "type": "text", "id": "feature4_value", "label": "4. Satır Değeri (ops.)", "default": "₺349" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{
+    "name": "Formula Karşılaştırma Tablosu",
+    "blocks": [
+      { "type": "product", "settings": { "name": "Niasinamid Serum", "feature1_value": "Yağlı/Karma", "feature2_value": "%10 Niasinamid", "feature3_value": "Günde 2 kez", "feature4_value": "₺349" } },
+      { "type": "product", "settings": { "name": "Hyalüronik Asit Serum", "feature1_value": "Tüm Cilt Tipleri", "feature2_value": "%2 Hyalüronik Asit", "feature3_value": "Günde 2 kez", "feature4_value": "₺389" } },
+      { "type": "product", "settings": { "name": "Retinol Bakım", "feature1_value": "Yaşlanma Karşıtı", "feature2_value": "%0.3 Retinol", "feature3_value": "Haftada 3 kez", "feature4_value": "₺429" } }
+    ]
+  }]
+}
+{% endschema %}

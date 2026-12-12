@@ -1,0 +1,43 @@
+<section class="formula-steps@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  {% if section.settings.title != blank %}<div class="formula-section-head"><h2>{{ section.settings.title | escape }}</h2></div>{% endif %}
+  <div class="formula-steps__list">
+    {% for block in section.blocks %}
+      {% if block.type == "step" %}
+        <div class="formula-step">
+          {% if block.settings.number != blank %}<p class="formula-step__number">{{ block.settings.number | escape }}</p>{% endif %}
+          {% if block.settings.title != blank %}<h3 class="formula-step__title">{{ block.settings.title | escape }}</h3>{% endif %}
+          {% if block.settings.description != blank %}<p class="formula-step__desc">{{ block.settings.description | escape }}</p>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Numaralı Liste",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık (ops.)", "default": "Nasıl Çalışır" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Adım",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Numara/Simge", "default": "01" },
+        { "type": "text", "id": "title", "label": "Başlık", "default": "Cildini analiz et" },
+        { "type": "textarea", "id": "description", "label": "Açıklama", "default": "3 dakikalık kısa testle cilt tipini ve önceliklerini belirle." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{
+    "name": "Formula Numaralı Liste",
+    "blocks": [
+      { "type": "step", "settings": { "number": "01", "title": "Cildini analiz et", "description": "3 dakikalık kısa testle cilt tipini ve önceliklerini belirle." } },
+      { "type": "step", "settings": { "number": "02", "title": "Formülünü seç", "description": "Sana özel önerilen aktifler arasından formülünü oluştur." } },
+      { "type": "step", "settings": { "number": "03", "title": "Rutinini uygula", "description": "Günlük rutine ekle, 4 haftada farkı gör." } }
+    ]
+  }]
+}
+{% endschema %}

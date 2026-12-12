@@ -1,0 +1,28 @@
+<section class="formula-newsletter@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-newsletter__inner">
+    {% if section.settings.eyebrow != blank %}<p class="formula-newsletter__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h2 class="formula-newsletter__title">{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.subtitle != blank %}<p class="formula-newsletter__sub">{{ section.settings.subtitle | escape }}</p>{% endif %}
+    <form class="formula-newsletter__form" data-formula-newsletter-form>
+      <input class="formula-newsletter__input" type="email" name="email" placeholder="{{ section.settings.placeholder | default: 'E-posta adresin' | escape }}" required />
+      <button class="formula-btn formula-btn--solid" type="submit">{{ section.settings.cta_label | default: "Katıl" | escape }}</button>
+    </form>
+    <p class="formula-newsletter__message" data-formula-newsletter-message></p>
+    {% if section.settings.disclaimer != blank %}<p class="formula-newsletter__disclaimer">{{ section.settings.disclaimer | escape }}</p>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Bülten Kaydı",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "" },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Bültenimize Katıl" },
+    { "type": "textarea", "id": "subtitle", "label": "Alt Metin (ops.)", "default": "Yeni formüller ve rutin önerileri e-postana gelsin." },
+    { "type": "text", "id": "placeholder", "label": "Girdi Yer Tutucusu", "default": "E-posta adresin" },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni", "default": "Katıl" },
+    { "type": "text", "id": "disclaimer", "label": "Küçük Not (ops.)", "default": "İstediğin zaman abonelikten çıkabilirsin." },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Bülten Kaydı" }]
+}
+{% endschema %}

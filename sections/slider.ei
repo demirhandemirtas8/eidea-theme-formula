@@ -1,0 +1,90 @@
+<section class="formula-slider@{revealAnimationClass}" data-section-id="{{ section.id }}">
+  <div class="formula-slider__track" id="formula-slider-track-{{ section.id }}">
+    {% for block in section.blocks %}
+      {% if block.type == "slide" %}
+        <div class="formula-slide" style="aspect-ratio: {{ section.settings.aspect_ratio | default: '21/9' }}">
+          {% if block.settings.image != blank %}
+            {%- assign formula_slider_pos = block.settings.image_position | default: 'center' -%}@{imageEffectStyleAssign block.settings formula_slider_effect}{%- assign formula_slider_style = 'object-position: ' | append: formula_slider_pos | append: ';' | append: formula_slider_effect -%}{{ block.settings.image | image_tag: block.settings.title, '100vw', false, '800,1200,1600', '', formula_slider_style }}
+          {% else %}
+            <div class="formula-slide__placeholder" aria-hidden="true"></div>
+          {% endif %}
+          @{imageEffectOverlay block.settings}
+          <div class="formula-slide__copy formula-slide__copy--{{ block.settings.text_align | default: 'left' }} formula-slide__copy--{{ block.settings.text_color | default: 'light' }}">
+            <h3>{{ block.settings.title | default: "Slayt" | escape }}</h3>
+            {% if block.settings.subtitle != blank %}<p>{{ block.settings.subtitle | escape }}</p>{% endif %}
+            {% if block.settings.cta_url != blank %}
+              <a class="formula-btn formula-btn--solid" href="{{ block.settings.cta_url | escape }}">{{ block.settings.cta_label | default: "Keşfet" | escape }}</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if section.blocks.size > 1 %}
+    <div class="formula-slider__nav">
+      <button type="button" class="formula-slider__arrow" aria-label="Önceki" onclick="document.getElementById('formula-slider-track-{{ section.id }}').scrollBy({left:-document.getElementById('formula-slider-track-{{ section.id }}').clientWidth,behavior:'smooth'})">‹</button>
+      <button type="button" class="formula-slider__arrow" aria-label="Sonraki" onclick="document.getElementById('formula-slider-track-{{ section.id }}').scrollBy({left:document.getElementById('formula-slider-track-{{ section.id }}').clientWidth,behavior:'smooth'})">›</button>
+    </div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Formula Slider",
+  "settings": [
+    { "type": "select", "id": "aspect_ratio", "label": "Görsel Boyutu (tüm slaytlar)", "default": "21/9",
+      "info": "Önerilen görsel: 21:9 için ~1600×686px, 16:9 için ~1600×900px — geniş/yatay ve yüksek çözünürlüklü.",
+      "options": [
+        { "label": "Sinematik (21:9)", "value": "21/9" },
+        { "label": "Geniş Ekran (16:9)", "value": "16/9" },
+        { "label": "Standart (4:3)", "value": "4/3" },
+        { "label": "Kare (1:1)", "value": "1/1" },
+        { "label": "Dikey (3:4)", "value": "3/4" }
+      ]
+    },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slayt",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Görsel", "info": "Önerilen: en az 1600px genişlik, seçilen orana uygun yatay/geniş bir görsel." },
+        { "type": "select", "id": "image_position", "label": "Görsel Konumu (kırpma odağı)", "default": "center",
+          "options": [
+            { "label": "Orta", "value": "center" },
+            { "label": "Üst", "value": "top" },
+            { "label": "Alt", "value": "bottom" },
+            { "label": "Sol", "value": "left" },
+            { "label": "Sağ", "value": "right" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Başlık", "default": "Slayt" },
+        { "type": "text", "id": "subtitle", "label": "Alt Metin (ops.)", "default": "" },
+        { "type": "select", "id": "text_align", "label": "Metin Hizası", "default": "left",
+          "options": [
+            { "label": "Sol", "value": "left" },
+            { "label": "Orta", "value": "center" },
+            { "label": "Sağ", "value": "right" }
+          ]
+        },
+        { "type": "select", "id": "text_color", "label": "Metin Rengi", "default": "light",
+          "options": [
+            { "label": "Açık (koyu görsel için)", "value": "light" },
+            { "label": "Koyu (açık görsel için)", "value": "dark" }
+          ]
+        },
+        { "type": "text", "id": "cta_label", "label": "Buton Metni (ops.)", "default": "" },
+        { "type": "url", "id": "cta_url", "label": "Buton Bağlantısı (ops.)", "default": "" },@{imageEffectSchemaFields}
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [{
+    "name": "Formula Slider",
+    "blocks": [
+      { "type": "slide", "settings": { "title": "Yaz Koleksiyonu", "subtitle": "Hafif dokular, yüksek SPF", "cta_label": "Koleksiyonu Gör", "cta_url": "/collection" } },
+      { "type": "slide", "settings": { "title": "Yeni Gelenler", "subtitle": "Bu haftanın favorileri", "cta_label": "Şimdi Keşfet", "cta_url": "/products" } }
+    ]
+  }]
+}
+{% endschema %}

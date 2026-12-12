@@ -1,0 +1,72 @@
+<section class="formula-faq{% if section.settings.layout_style == 'two_columns' %} formula-faq--two-columns{% elsif section.settings.layout_style == 'categorized' %} formula-faq--categorized{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  {% if section.settings.layout_style == 'categorized' %}
+    <div class="formula-faq__tabs" role="tablist" aria-label="SSS kategorileri">
+      <button type="button" class="formula-faq__tab is-active" data-faq-tab="all" aria-selected="true">{{ section.settings.all_label | default: "Tümü" | escape }}</button>
+      {% for block in section.blocks %}{% if block.type == "question" and block.settings.category != blank %}<button type="button" class="formula-faq__tab" data-faq-tab="{{ block.settings.category | escape }}" aria-selected="false">{{ block.settings.category | escape }}</button>{% endif %}{% endfor %}
+    </div>
+  {% endif %}
+  <div class="formula-faq__list">
+    {% for block in section.blocks %}
+      {% if block.type == "question" %}
+        <details class="formula-faq__item"{% if section.settings.layout_style == 'categorized' %} data-faq-category="{{ block.settings.category | default: 'Genel' | escape }}"{% endif %}>
+          {% if section.settings.layout_style == 'categorized' and block.settings.category != blank %}<span class="formula-faq__category">{{ block.settings.category | escape }}</span>{% endif %}
+          <summary class="formula-faq__question">{{ block.settings.question | default: "Soru" | escape }}<span class="formula-faq__chevron" aria-hidden="true">⌄</span></summary>
+          <p class="formula-faq__answer">{{ block.settings.answer | default: "Cevap" | escape }}</p>
+        </details>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if section.settings.layout_style == 'categorized' %}
+    <script>
+      (function () {
+        var root = document.currentScript.closest('.formula-faq');
+        if (!root) return;
+        var tabs = root.querySelectorAll('[data-faq-tab]');
+        var items = root.querySelectorAll('[data-faq-category]');
+        var seen = new Set(['all']);
+        tabs.forEach(function (tab) { var key = tab.getAttribute('data-faq-tab'); if (seen.has(key)) tab.hidden = true; else seen.add(key); });
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            var category = tab.getAttribute('data-faq-tab');
+            tabs.forEach(function (candidate) { var active = candidate === tab; candidate.classList.toggle('is-active', active); candidate.setAttribute('aria-selected', active ? 'true' : 'false'); });
+            items.forEach(function (item) { item.hidden = category !== 'all' && item.getAttribute('data-faq-category') !== category; });
+          });
+        });
+      })();
+    </script>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Formula SSS",
+  "settings": [
+    { "type": "text", "id": "all_label", "label": "Tümü Sekmesi", "default": "Tümü" },
+    { "type": "select", "id": "layout_style", "label": "Yerleşim", "default": "single", "options": [{"label":"Tek kolon accordion","value":"single"},{"label":"İki kolon accordion","value":"two_columns"},{"label":"Kategori sekmeli","value":"categorized"}] },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Sıkça Sorulan Sorular" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Soru",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Soru", "default": "Kargo ne kadar sürer?" },
+        { "type": "textarea", "id": "answer", "label": "Cevap", "default": "Siparişler 1-3 iş günü içinde kargoya verilir." },
+        { "type": "text", "id": "category", "label": "Kategori", "default": "Genel" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [{
+    "name": "Formula SSS",
+    "blocks": [
+      { "type": "question", "settings": { "question": "Kargo ne kadar sürer?", "answer": "Siparişler 1-3 iş günü içinde kargoya verilir." } },
+      { "type": "question", "settings": { "question": "İade/değişim yapabilir miyim?", "answer": "Teslimattan itibaren 14 gün içinde koşulsuz iade hakkınız var." } },
+      { "type": "question", "settings": { "question": "Ürünler dermatolojik test edildi mi?", "answer": "Evet, tüm formüllerimiz bağımsız laboratuvarlarda test edilir." } }
+    ]
+  }]
+}
+{% endschema %}

@@ -1,0 +1,51 @@
+<section class="formula-collection-showcase formula-collection-showcase--align-{{ section.settings.text_align | default: 'left' }}{% if section.settings.layout == 'image_right' %} formula-collection-showcase--reverse{% endif %}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  {% if section.settings.collection != blank %}
+    <div class="formula-collection-showcase__media" style="border-radius: {{ section.settings.image_shape | default: 18 }}px">
+      {% if section.settings.collection.image != blank %}
+        @{imageEffectStyleAssign section.settings formula_showcase_col_style}{{ section.settings.collection.image | image_tag: section.settings.collection.title, '(max-width: 749px) 90vw, 50vw', false, '700,1050,1400', '', formula_showcase_col_style }}
+      {% else %}
+        <div class="formula-collection-showcase__placeholder" aria-hidden="true"></div>
+      {% endif %}
+      @{imageEffectOverlay section.settings}
+    </div>
+    <div class="formula-collection-showcase__copy">
+      <h2 class="formula-collection-showcase__title">{{ section.settings.collection.title | escape }}</h2>
+      {% if section.settings.collection.description != blank %}<p class="formula-collection-showcase__sub">{{ section.settings.collection.description | escape }}</p>{% endif %}
+      <a class="formula-btn formula-btn--solid" href="{{ section.settings.collection.url | escape }}">{{ section.settings.cta_label | default: "Koleksiyonu Gör" | escape }}</a>
+    </div>
+  {% else %}
+    <div class="formula-collection-showcase__empty">{{ section.settings.empty_text | default: "Ayarlar panelinden bir koleksiyon seçin." | escape }}</div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Formula Koleksiyon Vitrini",
+  "settings": [
+    { "type": "text", "id": "empty_text", "label": "Boş Durum Metni", "default": "Ayarlar panelinden bir koleksiyon seçin." },
+    { "type": "collection", "id": "collection", "label": "Koleksiyon" },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni", "default": "Koleksiyonu Gör" },
+    { "type": "select", "id": "layout", "label": "Yerleşim", "default": "image_left",
+      "options": [
+        { "label": "Görsel solda", "value": "image_left" },
+        { "label": "Görsel sağda", "value": "image_right" }
+      ]
+    },
+    { "type": "select", "id": "text_align", "label": "Metin Hizası", "default": "left",
+      "options": [
+        { "label": "Sol", "value": "left" },
+        { "label": "Orta", "value": "center" }
+      ]
+    },
+    { "type": "select", "id": "image_shape", "label": "Görsel Şekli", "default": "18",
+      "options": [
+        { "label": "Köşeli", "value": "0" },
+        { "label": "Yumuşak", "value": "18" },
+        { "label": "Yuvarlak", "value": "32" },
+        { "label": "Oval", "value": "64" }
+      ]
+    },@{imageEffectSchemaFields},@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Koleksiyon Vitrini" }]
+}
+{% endschema %}

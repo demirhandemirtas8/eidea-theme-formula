@@ -1,0 +1,36 @@
+<section class="formula-brands-slider@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.show_arrows %}
+      <div class="formula-brands-slider__nav">
+        <button type="button" aria-label="Önceki" onclick="this.closest('.formula-brands-slider').querySelector('.formula-brands-slider__track').scrollBy({left:-240,behavior:'smooth'})">←</button>
+        <button type="button" aria-label="Sonraki" onclick="this.closest('.formula-brands-slider').querySelector('.formula-brands-slider__track').scrollBy({left:240,behavior:'smooth'})">→</button>
+      </div>
+    {% endif %}
+  </div>
+  <div class="formula-brands-slider__track">
+    {% for brand in all_brands %}
+      <a class="formula-brands-slider__item" href="{{ brand.url | escape }}">
+        {% if brand.logo_url != blank %}
+          <img src="{{ brand.logo_url | img_url: '300x' }}" srcset="{{ brand.logo_url | img_url: '150x' }} 1x, {{ brand.logo_url | img_url: '225x' }} 1.5x, {{ brand.logo_url | img_url: '300x' }} 2x" alt="{{ brand.title | escape }}" loading="lazy" />
+        {% else %}
+          <span class="formula-brands-slider__name">{{ brand.title | escape }}</span>
+        {% endif %}
+      </a>
+    {% else %}
+      <p class="formula-brands-slider__empty">{{ section.settings.empty_text | default: "Henüz marka eklenmemiş." | escape }}</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Markalar Slider",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Markalarımız" },
+    { "type": "text", "id": "empty_text", "label": "Boş Durum Metni", "default": "Henüz marka eklenmemiş." },
+    { "type": "checkbox", "id": "show_arrows", "label": "Ok butonları göster", "default": true },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Markalar Slider" }]
+}
+{% endschema %}

@@ -1,0 +1,318 @@
+<section class="formula-nav{% if section.settings.sticky_header %} formula-nav--sticky{% endif %}">
+  <button type="button" class="formula-nav__mobile-toggle" aria-label="Menü" aria-expanded="false" data-nav-mobile-toggle>@{navIcon menu}</button>
+  <a class="formula-nav__logo" href="/">
+    {% if settings.logo != blank %}
+      <img src="{{ settings.logo | img_url: '160x' }}" srcset="{{ settings.logo | img_url: '80x' }} 1x, {{ settings.logo | img_url: '120x' }} 1.5x, {{ settings.logo | img_url: '160x' }} 2x" alt="{{ section.settings.logo_text | default: shop.name | escape }}" style="height:{{ settings.logo_width | default: 40 }}px;width:auto;display:block" />
+    {% else %}
+      {{ section.settings.logo_text | default: shop.name | escape }}
+    {% endif %}
+  </a>
+  <nav class="formula-nav__links">
+    {% for block in section.blocks %}
+      {% if block.type == "menu_item" %}
+        {% if block.blocks.size > 0 %}
+          <div class="formula-nav__item">
+            <a href="{{ block.settings.url | escape }}">{{ block.settings.label | escape }}</a>
+            <div class="formula-nav__submenu">
+              {% for child in block.blocks %}
+                {% if child.type == "submenu_item" %}<a href="{{ child.settings.url | escape }}">{{ child.settings.label | escape }}</a>{% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ block.settings.url | escape }}">{{ block.settings.label | escape }}</a>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  </nav>
+  {%- assign search_style = section.settings.search_style | default: 'icon' -%}
+  {%- if search_style == 'bar' -%}
+    <div class="formula-nav__search formula-nav__search--bar" data-nav-search data-search-mode="bar" style="--formula-search-width: {{ section.settings.search_box_width | default: 240 }}px" data-search-result-count="{{ section.settings.search_result_count | default: 5 }}" data-search-show-price="{{ section.settings.search_show_price | default: true }}">
+      <span class="formula-nav__search-bar-icon">@{navIcon search}</span>
+      <input type="search" name="q" placeholder="{{ section.settings.search_placeholder | default: 'Ara…' | escape }}" class="formula-nav__search-input" aria-label="Arama sorgusu" autocomplete="off" />
+      <div class="formula-nav__search-results" data-nav-search-results></div>
+    </div>
+  {%- endif -%}
+  <div class="formula-nav__actions" data-nav-actions>
+    {% if section.settings.quiz_label != blank %}<a href="{{ section.settings.quiz_url | default: '/pages/cilt-analizi' | escape }}" class="formula-nav__quiz">{{ section.settings.quiz_label | escape }}</a>{% endif %}
+    {%- if search_style == 'expandable' -%}
+      <div class="formula-nav__search" data-nav-search data-search-mode="expandable" style="--formula-search-width: {{ section.settings.search_box_width | default: 240 }}px" data-search-result-count="{{ section.settings.search_result_count | default: 5 }}" data-search-show-price="{{ section.settings.search_show_price | default: true }}">
+        <button type="button" class="formula-nav__search-toggle" aria-label="Ara" aria-expanded="false" data-nav-search-toggle>@{navIcon search}</button>
+        <form action="/search" method="get" class="formula-nav__search-form" data-nav-search-form>
+          <input type="search" name="q" placeholder="{{ section.settings.search_placeholder | default: 'Ara…' | escape }}" class="formula-nav__search-input" aria-label="Arama sorgusu" autocomplete="off" />
+          <button type="button" class="formula-nav__search-close" aria-label="Aramayı kapat" data-nav-search-close>@{navIcon close}</button>
+        </form>
+        <div class="formula-nav__search-results" data-nav-search-results></div>
+      </div>
+    {%- elsif search_style == 'modal' or search_style == 'icon' -%}
+      <button type="button" class="formula-nav__search-toggle" aria-label="Ara" aria-expanded="false" data-nav-search-modal-toggle>@{navIcon search}</button>
+    {%- elsif search_style == 'bar' -%}
+    {%- else -%}
+      <a href="/search" aria-label="Ara">@{navIcon search}</a>
+    {%- endif -%}
+    {% if section.settings.show_wishlist %}<a href="/account#favorites" aria-label="Favorilerim">@{navIcon heart}</a>{% endif %}
+    <span data-locale-switcher hidden></span>
+    <a href="/account" aria-label="Hesabım">@{navIcon account}</a>
+    <a href="/cart" aria-label="Sepet" data-cart-open-mode="{{ section.settings.cart_open_mode | default: 'page' }}">@{navIcon cart}</a>
+  </div>
+  {%- if search_style == 'modal' or search_style == 'icon' -%}
+    <div class="formula-nav__search-modal-backdrop" data-nav-search-backdrop></div>
+    <div class="formula-nav__search formula-nav__search--modal" data-nav-search data-search-mode="modal" style="--formula-search-width: {{ section.settings.search_box_width | default: 240 }}px" data-search-result-count="{{ section.settings.search_result_count | default: 5 }}" data-search-show-price="{{ section.settings.search_show_price | default: true }}" aria-hidden="true">
+      <div class="formula-nav__search-modal-box">
+        <div class="formula-nav__search-modal-row">
+          <span class="formula-nav__search-modal-icon">@{navIcon search}</span>
+          <input type="search" name="q" placeholder="{{ section.settings.search_placeholder | default: 'Ara…' | escape }}" class="formula-nav__search-input" aria-label="Arama sorgusu" autocomplete="off" />
+          <button type="button" class="formula-nav__search-close" aria-label="Aramayı kapat" data-nav-search-close>@{navIcon close}</button>
+        </div>
+        <div class="formula-nav__search-results" data-nav-search-results></div>
+      </div>
+    </div>
+  {%- endif -%}
+  <div class="formula-nav__mobile-backdrop" data-nav-mobile-backdrop></div>
+  <div class="formula-nav__mobile-drawer" data-nav-mobile-drawer aria-hidden="true">
+    <div class="formula-nav__mobile-drawer-head">
+      <a class="formula-nav__logo" href="/">
+        {% if settings.logo != blank %}
+          <img src="{{ settings.logo | img_url: '120x' }}" srcset="{{ settings.logo | img_url: '60x' }} 1x, {{ settings.logo | img_url: '90x' }} 1.5x, {{ settings.logo | img_url: '120x' }} 2x" alt="{{ section.settings.logo_text | default: shop.name | escape }}" style="height:32px;width:auto;display:block" />
+        {% else %}
+          {{ section.settings.logo_text | default: shop.name | escape }}
+        {% endif %}
+      </a>
+      <button type="button" class="formula-nav__search-close" aria-label="Menüyü kapat" data-nav-mobile-close>@{navIcon close}</button>
+    </div>
+    <nav class="formula-nav__mobile-links">
+      {% for block in section.blocks %}
+        {% if block.type == "menu_item" %}
+          <a href="{{ block.settings.url | escape }}">{{ block.settings.label | escape }}</a>
+          {% for child in block.blocks %}
+            {% if child.type == "submenu_item" %}<a class="formula-nav__mobile-sublink" href="{{ child.settings.url | escape }}">{{ child.settings.label | escape }}</a>{% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    </nav>
+    <div class="formula-nav__mobile-drawer-foot">
+      {% if section.settings.show_wishlist %}<a href="/account#favorites">@{navIcon heart}<span>Favorilerim</span></a>{% endif %}
+      <a href="/account">@{navIcon account}<span>Hesabım</span></a>
+      <a href="/cart">@{navIcon cart}<span>Sepetim</span></a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var navSection = document.currentScript.closest(".formula-nav");
+      if (!navSection) return;
+      var mToggle = navSection.querySelector("[data-nav-mobile-toggle]");
+      var mDrawer = navSection.querySelector("[data-nav-mobile-drawer]");
+      var mBackdrop = navSection.querySelector("[data-nav-mobile-backdrop]");
+      var mClose = navSection.querySelector("[data-nav-mobile-close]");
+      if (mToggle && mDrawer) {
+        var closeMenu = function () {
+          mDrawer.classList.remove("is-open");
+          mDrawer.setAttribute("aria-hidden", "true");
+          if (mBackdrop) mBackdrop.classList.remove("is-open");
+          mToggle.setAttribute("aria-expanded", "false");
+          document.body.classList.remove("formula-mobile-menu-open");
+        };
+        var openMenu = function () {
+          mDrawer.classList.add("is-open");
+          mDrawer.setAttribute("aria-hidden", "false");
+          if (mBackdrop) mBackdrop.classList.add("is-open");
+          mToggle.setAttribute("aria-expanded", "true");
+          document.body.classList.add("formula-mobile-menu-open");
+        };
+        mToggle.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (mDrawer.classList.contains("is-open")) { closeMenu(); } else { openMenu(); }
+        });
+        if (mClose) mClose.addEventListener("click", closeMenu);
+        if (mBackdrop) mBackdrop.addEventListener("click", closeMenu);
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+      }
+    })();
+  </script>
+  {%- if search_style != blank -%}
+  <script>
+    (function () {
+      var root = document.currentScript.closest(".formula-nav");
+      if (!root) return;
+      var wrap = root.querySelector("[data-nav-search]");
+      if (!wrap) return;
+      var mode = wrap.getAttribute("data-search-mode");
+      var input = wrap.querySelector("input");
+      var resultsEl = wrap.querySelector("[data-nav-search-results]");
+      var closeBtn = wrap.querySelector("[data-nav-search-close]");
+      function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function formatMoney(n) {
+        try { return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(n) || 0); }
+        catch (e) { return "₺" + n; }
+      }
+      function clearResults() {
+        if (resultsEl) resultsEl.innerHTML = "";
+        wrap.classList.remove("has-results");
+      }
+      // Eşzamanlı (typeahead) arama — TÜM modlarda aynı: /search.json GERÇEK
+      // ürün sonuçlarını (title/description substring, main-search ile AYNI
+      // sorgu) döner.
+      var debounceTimer = null;
+      var lastRequestedQuery = "";
+      var resultCount = Math.max(1, Number(wrap.getAttribute("data-search-result-count")) || 5);
+      var showPrice = wrap.getAttribute("data-search-show-price") !== "false";
+      if (input && resultsEl) {
+        input.addEventListener("input", function () {
+          var q = input.value.trim();
+          if (debounceTimer) clearTimeout(debounceTimer);
+          if (q.length < 2) { clearResults(); return; }
+          debounceTimer = setTimeout(function () {
+            lastRequestedQuery = q;
+            fetch("/search.json?q=" + encodeURIComponent(q) + "&limit=" + resultCount)
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                if (lastRequestedQuery !== q || input.value.trim() !== q) return;
+                var items = data.results || [];
+                if (!items.length) {
+                  resultsEl.innerHTML = '<div class="formula-nav__search-empty">Sonuç bulunamadı</div>';
+                  wrap.classList.add("has-results");
+                  return;
+                }
+                var viewAllHref = "/search?q=" + encodeURIComponent(q);
+                resultsEl.innerHTML = items.map(function (p) {
+                  var imgUrl = escapeHtml(p.featured_image || "");
+                  var img = imgUrl
+                    ? '<img src="' + imgUrl + '" alt="" />'
+                    : '<span class="formula-nav__search-result-placeholder"></span>';
+                  var priceHtml = showPrice ? '<span class="formula-nav__search-result-price">' + formatMoney(p.price) + '</span>' : '';
+                  return '<a class="formula-nav__search-result" href="' + escapeHtml(p.url || "#") + '">' + img +
+                    '<span><span class="formula-nav__search-result-title">' + escapeHtml(p.title) + '</span>' +
+                    priceHtml + '</span></a>';
+                }).join("") + '<a class="formula-nav__search-viewall" href="' + escapeHtml(viewAllHref) + '">Tüm sonuçları gör →</a>';
+                wrap.classList.add("has-results");
+              })
+              .catch(function () { /* sessiz — Enter'la tam /search sayfasına her zaman gidilebilir */ });
+          }, 250);
+        });
+      }
+      if (mode === "expandable") {
+        var actionsRow = root.querySelector("[data-nav-actions]");
+        var toggle = wrap.querySelector("[data-nav-search-toggle]");
+        var form = wrap.querySelector("[data-nav-search-form]");
+        if (!toggle || !form) return;
+        function close() {
+          wrap.classList.remove("is-open");
+          if (actionsRow) actionsRow.classList.remove("formula-nav__actions--search-open");
+          toggle.setAttribute("aria-expanded", "false");
+          clearResults();
+        }
+        toggle.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var open = wrap.classList.toggle("is-open");
+          if (actionsRow) actionsRow.classList.toggle("formula-nav__actions--search-open", open);
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) { if (input) input.focus(); } else { clearResults(); }
+        });
+        if (closeBtn) closeBtn.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); close(); });
+        form.addEventListener("click", function (e) { e.stopPropagation(); });
+        document.addEventListener("click", close);
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+      } else if (mode === "modal") {
+        var toggle2 = root.querySelector("[data-nav-search-modal-toggle]");
+        var backdrop = root.querySelector("[data-nav-search-backdrop]");
+        if (!toggle2) return;
+        function closeModal() {
+          wrap.classList.remove("is-open");
+          wrap.setAttribute("aria-hidden", "true");
+          if (backdrop) backdrop.classList.remove("is-open");
+          toggle2.setAttribute("aria-expanded", "false");
+          clearResults();
+          document.body.classList.remove("formula-search-modal-open");
+        }
+        function openModal() {
+          wrap.classList.add("is-open");
+          wrap.setAttribute("aria-hidden", "false");
+          if (backdrop) backdrop.classList.add("is-open");
+          toggle2.setAttribute("aria-expanded", "true");
+          document.body.classList.add("formula-search-modal-open");
+          if (input) input.focus();
+        }
+        toggle2.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (wrap.classList.contains("is-open")) { closeModal(); } else { openModal(); }
+        });
+        if (closeBtn) closeBtn.addEventListener("click", closeModal);
+        if (backdrop) backdrop.addEventListener("click", closeModal);
+        wrap.addEventListener("click", function (e) { e.stopPropagation(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+      }
+    })();
+  </script>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Formula Navigasyon",
+  "settings": [
+    { "type": "text", "id": "logo_text", "label": "Logo Metni", "default": "",
+      "info": "Sadece Tema Ayarları'nda bir Logo görseli SEÇİLMEMİŞSE kullanılır." },
+    { "type": "text", "id": "quiz_label", "label": "Analiz Buton Metni", "default": "Cilt Analizi" },
+    { "type": "url", "id": "quiz_url", "label": "Analiz Bağlantısı", "default": "/pages/cilt-analizi" },
+    { "type": "select", "id": "cart_open_mode", "label": "Sepet Açılış Şekli", "default": "page",
+      "info": "Sepet ikonuna tıklanınca ne olacağını belirler.",
+      "options": [
+        { "label": "Direkt Sepet Sayfası", "value": "page" },
+        { "label": "Yandan Aç (Panel)", "value": "drawer" },
+        { "label": "Üstten Aç (Panel)", "value": "top" }
+      ]
+    },
+    { "type": "select", "id": "search_style", "label": "Arama Şekli", "default": "icon",
+      "info": "Arama ikonuna tıklanınca ne olacağını belirler.",
+      "options": [
+        { "label": "Arama Sayfasına Git", "value": "icon" },
+        { "label": "Açılır Kutu (Sağda, header içinde)", "value": "expandable" },
+        { "label": "Ortada Açılır Pencere", "value": "modal" },
+        { "label": "Ortada Her Zaman Görünür Çubuk", "value": "bar" }
+      ]
+    },
+    { "type": "text", "id": "search_placeholder", "label": "Arama Kutusu Yer Tutucu Metni", "default": "Ara…",
+      "info": "Yalnızca Açılır Kutu seçiliyken görünür." },
+    { "type": "range", "id": "search_result_count", "label": "Eşzamanlı Sonuç Sayısı", "min": 3, "max": 10, "step": 1, "default": 5,
+      "info": "Yazarken anında gösterilecek maksimum ürün sayısı." },
+    { "type": "range", "id": "search_box_width", "label": "Kutu Genişliği (px)", "min": 160, "max": 360, "step": 10, "default": 240 },
+    { "type": "checkbox", "id": "search_show_price", "label": "Sonuçlarda Fiyat Göster", "default": true },
+    { "type": "checkbox", "id": "sticky_header", "label": "Kaydırınca Header Sabit Kalsın", "default": false,
+      "info": "Açıkken sayfa aşağı kaydırılsa da header ekranın üstünde sabit kalır." },
+    { "type": "checkbox", "id": "show_wishlist", "label": "Favoriler İkonu Göster", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "menu_item",
+      "name": "Menü Öğesi",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Metin", "default": "Yüz Bakımı" },
+        { "type": "url", "id": "url", "label": "URL", "default": "/collection" }
+      ],
+      "blocks": [
+        {
+          "type": "submenu_item",
+          "name": "Alt Menü Öğesi",
+          "settings": [
+            { "type": "text", "id": "label", "label": "Metin", "default": "Alt Kategori" },
+            { "type": "url", "id": "url", "label": "URL", "default": "/collection" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [{
+    "name": "Formula Navigasyon",
+    "blocks": [
+      { "type": "menu_item", "settings": { "label": "Yüz Bakımı", "url": "/collection" } },
+      { "type": "menu_item", "settings": { "label": "Vücut & Saç", "url": "/collection" } },
+      { "type": "menu_item", "settings": { "label": "Kaygıya Göre", "url": "/collection" } },
+      { "type": "menu_item", "settings": { "label": "Tüm Ürünler", "url": "/products" } }
+    ]
+  }]
+}
+{% endschema %}

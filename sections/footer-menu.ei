@@ -1,0 +1,143 @@
+<section class="formula-footer">
+  <div class="formula-footer__top">
+    <div class="formula-footer__brand">
+      {% if section.settings.show_logo %}
+        <p class="formula-footer__logo">
+          {% if settings.logo != blank %}
+            <img src="{{ settings.logo | img_url: '160x' }}" srcset="{{ settings.logo | img_url: '80x' }} 1x, {{ settings.logo | img_url: '120x' }} 1.5x, {{ settings.logo | img_url: '160x' }} 2x" alt="{{ shop.name | escape }}" style="height:{{ settings.logo_width | default: 40 }}px;width:auto;display:block" />
+          {% else %}
+            {{ shop.name | escape }}
+          {% endif %}
+        </p>
+      {% endif %}
+      <p class="formula-footer__blurb">{{ section.settings.blurb | default: "Az bileşen, yüksek standart. Cilt bakımını şeffaf ve anlaşılır yapıyoruz." | escape }}</p>
+      {%- comment -%}
+        2026-08-23 — 20.08-revizeler.md madde 2: sosyal ikonlar satırı EKLENDİ
+        (mevcut menu_item/nav yapısına DOKUNULMADI — geriye dönük uyumlu,
+        var olan footer'lar hiç etkilenmez, yeni block tipi opsiyonel).
+        Hiç social_link block'u yoksa for döngüsü hiç iterasyon yapmaz, div
+        boş kalır (display:flex + çocuksuz = 0 yükseklik, zararsız) — bir
+        "var mı" kontrolüyle sarmalamaya GEREK YOK; ayrıca bu motorda for
+        içindeki {% assign %} döngü dışına hiç sızmıyor (bkz.
+        reference-ei-engine-liquid-scoping-gotchas), o yaklaşım denendi ve
+        gerçek render testinde SESSİZCE render OLMADIĞI görüldü.
+      {%- endcomment -%}
+      {%- comment -%}
+        2026-08-25 — Basalt/Aura'ya eklenen "ikon/yazı/ikon+yazı" seçimi
+        (kullanıcı isteği) buraya da uygulandı — assign FOR DIŞINDA (yukarıdaki
+        yorumdaki scoping notuyla AYNI gerekçe: for içi assign dışarı sızmıyor).
+      {%- endcomment -%}
+      {% assign formula_social_display = section.settings.social_display | default: 'icon' %}
+      <div class="formula-footer__social formula-footer__social--{{ formula_social_display }}">
+        {% for block in section.blocks %}
+          {% if block.type == "social_link" and block.settings.url != blank %}
+            <a href="{{ block.settings.url | escape }}" target="_blank" rel="noopener" aria-label="{{ block.settings.platform | default: 'Sosyal medya' | escape }}" title="{{ block.settings.platform | default: 'Sosyal medya' | escape }}">
+              {% if formula_social_display != 'text' %}@{socialIconCase}{% endif %}
+              {% if formula_social_display != 'icon' %}<span>{{ block.settings.platform | default: 'Sosyal medya' | escape }}</span>{% endif %}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    <nav class="formula-footer__links">
+      {% for block in section.blocks %}
+        {% if block.type == "menu_item" %}
+          <a href="{{ block.settings.url | escape }}">{{ block.settings.label | escape }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    {%- comment -%}
+      Çok sütunlu footer (opsiyonel) — "link_column" block'u başlık +
+      kendi içine gömülü "link" bloklarıyla ayrı bir grup oluşturur, düz
+      "menu_item" listesinin YANINA eklenir, onu DEĞİŞTİRMEZ.
+    {%- endcomment -%}
+    {% for block in section.blocks %}
+      {% if block.type == "link_column" %}
+        <div class="formula-footer__column">
+          {% if block.settings.title != blank %}<p class="formula-footer__column-title">{{ block.settings.title | escape }}</p>{% endif %}
+          <nav class="formula-footer__column-links">
+            {% for link in block.blocks %}
+              {% if link.type == "link" %}<a href="{{ link.settings.url | escape }}">{{ link.settings.label | escape }}</a>{% endif %}
+            {% endfor %}
+          </nav>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <p class="formula-footer__copy">&copy; {{ "now" | date: "%Y" }} {{ section.settings.footer_brand_name | default: shop.name | escape }}. {{ section.settings.copyright_text | default: "Tüm hakları saklıdır." | escape }}</p>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Footer",
+  "settings": [
+    { "type": "text", "id": "footer_brand_name", "label": "Footer Marka Adı (boşsa mağaza adı kullanılır)", "default": "" },
+    { "type": "checkbox", "id": "show_logo", "label": "Logoyu Göster", "default": true,
+      "info": "Tema Ayarları'ndaki Logo görselini kullanır (varsa) — burada ayrı bir logo metni/görseli YOK, sadece aç/kapat." },
+    { "type": "textarea", "id": "blurb", "label": "Marka Açıklaması", "default": "Az bileşen, yüksek standart. Cilt bakımını şeffaf ve anlaşılır yapıyoruz." },
+    { "type": "text", "id": "copyright_text", "label": "Telif Metni", "default": "Tüm hakları saklıdır.",
+      "info": "Yıl ve mağaza adı otomatik eklenir (ör. © 2026 Formula), burada sadece sondaki ibareyi değiştirirsin." },
+    { "type": "select", "id": "social_display", "label": "Sosyal Linkler Görünümü", "default": "icon",
+      "options": [
+        { "label": "Sadece İkon", "value": "icon" },
+        { "label": "Sadece Yazı", "value": "text" },
+        { "label": "İkon + Yazı", "value": "both" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu_item",
+      "name": "Menü Öğesi",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Metin", "default": "Sayfa" },
+        { "type": "url", "id": "url", "label": "URL", "default": "/" }
+      ]
+    },
+    {
+      "type": "social_link",
+      "name": "Sosyal Medya İkonu",
+      "settings": [
+        { "type": "select", "id": "platform", "label": "Platform", "default": "Instagram",
+          "options": [
+            { "label": "Instagram", "value": "Instagram" },
+            { "label": "Facebook", "value": "Facebook" },
+            { "label": "TikTok", "value": "TikTok" },
+            { "label": "YouTube", "value": "YouTube" },
+            { "label": "X (Twitter)", "value": "X" },
+            { "label": "Pinterest", "value": "Pinterest" },
+            { "label": "WhatsApp", "value": "WhatsApp" }
+          ]
+        },
+        { "type": "url", "id": "url", "label": "Profil URL", "default": "" }
+      ]
+    },
+    {
+      "type": "link_column",
+      "name": "Bağlantı Sütunu",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Sütun Başlığı", "default": "Kurumsal" }
+      ],
+      "blocks": [
+        {
+          "type": "link",
+          "name": "Bağlantı",
+          "settings": [
+            { "type": "text", "id": "label", "label": "Metin", "default": "Sayfa" },
+            { "type": "url", "id": "url", "label": "URL", "default": "/" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [{
+    "name": "Formula Footer",
+    "blocks": [
+      { "type": "menu_item", "settings": { "label": "Tüm Ürünler", "url": "/products" } },
+      { "type": "menu_item", "settings": { "label": "Kategoriler", "url": "/collection" } },
+      { "type": "menu_item", "settings": { "label": "Hesabım", "url": "/account" } },
+      { "type": "menu_item", "settings": { "label": "Siparişlerim", "url": "/account/orders" } }
+    ]
+  }]
+}
+{% endschema %}

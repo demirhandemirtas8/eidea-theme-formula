@@ -1,0 +1,40 @@
+<section class="formula-story-row formula-story-row--{{ section.settings.avatar_size | default: 'md' }}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-story-row__track">
+    {% for block in section.blocks %}
+      {% if block.type == "story" and block.settings.collection != blank %}
+        <a class="formula-story" href="{{ block.settings.collection.url | escape }}">
+          <span class="formula-story__ring">
+            <span class="formula-story__avatar" style="{% if block.settings.collection.image != blank %}background-image:url('{{ block.settings.collection.image | img_url: '300x' }}'){% endif %}"></span>
+          </span>
+          <span class="formula-story__label">{{ block.settings.collection.title | escape }}</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Hızlı Koleksiyonlar",
+  "settings": [
+    { "type": "select", "id": "avatar_size", "label": "Daire Boyutu", "default": "md",
+      "options": [
+        { "label": "Küçük", "value": "sm" },
+        { "label": "Orta", "value": "md" },
+        { "label": "Büyük", "value": "lg" }
+      ]
+    },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "story",
+      "name": "Koleksiyon",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Koleksiyon" }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [{ "name": "Formula Hızlı Koleksiyonlar" }]
+}
+{% endschema %}

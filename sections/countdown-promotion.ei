@@ -1,0 +1,89 @@
+<section class="formula-countdown@{revealAnimationClass}" data-countdown-end="{{ section.settings.end_at | escape }}" data-countdown-behavior="{{ section.settings.expired_behavior | default: 'message' }}" style="{% if section.settings.bg_color != blank %}background:{{ section.settings.bg_color }};{% endif %}{% if section.settings.text_color != blank %}color:{{ section.settings.text_color }};{% endif %}">
+  <div class="formula-countdown__inner">
+    {% if section.settings.heading != blank %}<p class="formula-countdown__heading">{{ section.settings.heading | escape }}</p>{% endif %}
+    {% if section.settings.subtitle != blank %}<p class="formula-countdown__sub">{{ section.settings.subtitle | escape }}</p>{% endif %}
+    <div class="formula-countdown__timer" data-countdown-timer>
+      <div class="formula-countdown__unit"><span data-countdown-days>00</span><label>{{ section.settings.days_label | default: "Gün" | escape }}</label></div>
+      <div class="formula-countdown__unit"><span data-countdown-hours>00</span><label>{{ section.settings.hours_label | default: "Saat" | escape }}</label></div>
+      <div class="formula-countdown__unit"><span data-countdown-minutes>00</span><label>{{ section.settings.minutes_label | default: "Dk" | escape }}</label></div>
+      <div class="formula-countdown__unit"><span data-countdown-seconds>00</span><label>{{ section.settings.seconds_label | default: "Sn" | escape }}</label></div>
+    </div>
+    <p class="formula-countdown__expired" data-countdown-expired hidden>{{ section.settings.expired_message | default: "Kampanya sona erdi." | escape }}</p>
+    {% if section.settings.cta_label != blank %}
+      <a class="formula-btn{% if section.settings.accent_color != blank %} formula-btn--solid{% else %} formula-btn--solid{% endif %}" href="{{ section.settings.cta_url | default: '/products' | escape }}"{% if section.settings.accent_color != blank %} style="background:{{ section.settings.accent_color }};border-color:{{ section.settings.accent_color }}"{% endif %}>{{ section.settings.cta_label | escape }}</a>
+    {% endif %}
+  </div>
+  <script>
+    (function () {
+      var root = document.currentScript.closest(".formula-countdown");
+      if (!root) return;
+      var endRaw = root.getAttribute("data-countdown-end");
+      var end = endRaw ? new Date(endRaw).getTime() : NaN;
+      var timerEl = root.querySelector("[data-countdown-timer]");
+      var expiredEl = root.querySelector("[data-countdown-expired]");
+      if (!end || isNaN(end)) {
+        if (timerEl) timerEl.hidden = true;
+        return;
+      }
+      var daysEl = root.querySelector("[data-countdown-days]");
+      var hoursEl = root.querySelector("[data-countdown-hours]");
+      var minutesEl = root.querySelector("[data-countdown-minutes]");
+      var secondsEl = root.querySelector("[data-countdown-seconds]");
+      var pad = function (n) { return String(n).length < 2 ? "0" + n : String(n); };
+      var intervalId;
+      function tick() {
+        var diff = end - Date.now();
+        if (diff <= 0) {
+          clearInterval(intervalId);
+          if (timerEl) timerEl.hidden = true;
+          var behavior = root.getAttribute("data-countdown-behavior");
+          if (behavior === "hide") {
+            root.style.display = "none";
+          } else if (expiredEl) {
+            expiredEl.hidden = false;
+          }
+          return;
+        }
+        var d = Math.floor(diff / 86400000);
+        var h = Math.floor((diff % 86400000) / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        if (daysEl) daysEl.textContent = pad(d);
+        if (hoursEl) hoursEl.textContent = pad(h);
+        if (minutesEl) minutesEl.textContent = pad(m);
+        if (secondsEl) secondsEl.textContent = pad(s);
+      }
+      tick();
+      intervalId = setInterval(tick, 1000);
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Kampanya Geri Sayımı",
+  "settings": [
+    { "type": "text", "id": "days_label", "label": "Gün Etiketi", "default": "Gün" },
+    { "type": "text", "id": "hours_label", "label": "Saat Etiketi", "default": "Saat" },
+    { "type": "text", "id": "minutes_label", "label": "Dakika Etiketi", "default": "Dk" },
+    { "type": "text", "id": "seconds_label", "label": "Saniye Etiketi", "default": "Sn" },
+    { "type": "text", "id": "heading", "label": "Başlık", "default": "Kampanya bitmeden yakala" },
+    { "type": "text", "id": "subtitle", "label": "Alt Metin", "default": "Sınırlı süreli fırsat" },
+    { "type": "text", "id": "end_at", "label": "Bitiş Tarihi/Saati (ör. 2026-12-31T23:59)", "default": "" },
+    { "type": "select", "id": "expired_behavior", "label": "Süre Dolunca", "default": "message",
+      "options": [
+        { "label": "Mesaj göster", "value": "message" },
+        { "label": "Section'ı gizle", "value": "hide" }
+      ]
+    },
+    { "type": "text", "id": "expired_message", "label": "Süre Dolunca Mesajı", "default": "Kampanya sona erdi." },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni", "default": "Şimdi Al" },
+    { "type": "url", "id": "cta_url", "label": "Buton URL", "default": "/products" },
+    { "type": "header", "id": "countdown_design", "label": "Tasarım" },
+    { "type": "color", "id": "bg_color", "label": "Arka plan (boş = tema rengi)" },
+    { "type": "color", "id": "text_color", "label": "Metin rengi (boş = tema rengi)" },
+    { "type": "color", "id": "accent_color", "label": "Buton rengi (boş = tema vurgu rengi)" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Kampanya Geri Sayımı" }]
+}
+{% endschema %}

@@ -1,0 +1,57 @@
+<section class="formula-routine@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  {% if section.settings.subtitle != blank %}<p class="formula-routine__sub">{{ section.settings.subtitle | escape }}</p>{% endif %}
+  <div class="formula-routine__list">
+    {% for block in section.blocks %}
+      {% if block.type == "routine_step" %}
+        <a class="formula-routine-step" href="{{ block.settings.url | default: '#' | escape }}">
+          <div class="formula-routine-step__media">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_tag: block.settings.name, '(max-width: 749px) 40vw, 20vw', false, '250,375,500' }}
+            {% else %}
+              <div class="formula-routine-step__placeholder" aria-hidden="true"></div>
+            {% endif %}
+            <span class="formula-routine-step__badge">{{ block.settings.order | default: "1" | escape }}</span>
+          </div>
+          <p class="formula-routine-step__name">{{ block.settings.name | default: "Ürün" | escape }}</p>
+          {% if block.settings.description != blank %}<p class="formula-routine-step__desc">{{ block.settings.description | escape }}</p>{% endif %}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Kullanım Rutini",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Günlük Rutin" },
+    { "type": "text", "id": "subtitle", "label": "Alt Metin (ops.)", "default": "Sabah ve akşam uygulama sırası." },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "routine_step",
+      "name": "Adım",
+      "settings": [
+        { "type": "text", "id": "order", "label": "Sıra No", "default": "1" },
+        { "type": "image_picker", "id": "image", "label": "Görsel", "width": 800, "height": 800 },
+        { "type": "text", "id": "name", "label": "Ürün/Adım Adı", "default": "Nazik Temizleyici" },
+        { "type": "textarea", "id": "description", "label": "Açıklama", "default": "Cildi kurutmadan temizler, pH dengesini korur." },
+        { "type": "url", "id": "url", "label": "Bağlantı (ops.)", "default": "" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{
+    "name": "Formula Kullanım Rutini",
+    "blocks": [
+      { "type": "routine_step", "settings": { "order": "1", "name": "Nazik Temizleyici", "description": "Cildi kurutmadan temizler, pH dengesini korur." } },
+      { "type": "routine_step", "settings": { "order": "2", "name": "Niasinamid Serum", "description": "Ten tonunu eşitler, gözenekleri sıkılaştırır." } },
+      { "type": "routine_step", "settings": { "order": "3", "name": "Nemlendirici", "description": "Nem bariyerini onarır, gün boyu korur." } },
+      { "type": "routine_step", "settings": { "order": "4", "name": "SPF 50", "description": "Geniş spektrum koruma, her sabah şart." } }
+    ]
+  }]
+}
+{% endschema %}

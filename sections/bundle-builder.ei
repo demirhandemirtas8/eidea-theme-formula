@@ -1,0 +1,109 @@
+<section class="formula-bundle@{revealAnimationClass}" data-bundle-root>
+  <div class="formula-section-head">
+    {% if section.settings.eyebrow != blank %}<p class="formula-bundle__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+  </div>
+  <div class="formula-bundle__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "item" %}
+        <label class="formula-bundle-card">
+          <input type="checkbox" data-bundle-item data-product-id="{{ block.settings.product.id | escape }}" data-variant-id="{{ block.settings.variant_id | escape }}" {% if block.settings.selected %}checked{% endif %} {% if block.settings.product == blank %}disabled{% endif %} />
+          {% if block.settings.product.image != blank %}<span class="formula-bundle-card__media">{{ block.settings.product.image | image_tag: block.settings.product.title, '(max-width: 749px) 45vw, 20vw', false, '300,450,600' }}</span>{% endif %}
+          <span class="formula-bundle-card__body">
+            {% if block.settings.badge != blank %}<span class="formula-bundle-card__badge">{{ block.settings.badge | escape }}</span>{% endif %}
+            {% if block.settings.product.title != blank %}<strong>{{ block.settings.product.title | escape }}</strong>{% endif %}
+            {% if block.settings.product.price != blank %}<span>{{ block.settings.product.price | money }}</span>{% endif %}
+          </span>
+        </label>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="formula-bundle__action">
+    {% if section.settings.button_label != blank %}<button type="button" data-bundle-add>{{ section.settings.button_label | escape }}</button>{% endif %}
+    <p data-bundle-status aria-live="polite"></p>
+  </div>
+  <script>
+    (function () {
+      var root = document.currentScript.closest(".formula-bundle");
+      if (!root) return;
+      var button = root.querySelector("[data-bundle-add]");
+      var status = root.querySelector("[data-bundle-status]");
+      if (!button) return;
+      button.addEventListener("click", function () {
+        var items = Array.prototype.slice.call(root.querySelectorAll("[data-bundle-item]:checked"));
+        if (!items.length) { if (status) status.textContent = "Lütfen en az bir ürün seçin."; return; }
+        var original = button.textContent;
+        button.disabled = true;
+        button.textContent = "Ekleniyor…";
+        var chain = Promise.resolve();
+        var lastData = null;
+        items.forEach(function (item) {
+          chain = chain.then(function () {
+            var params = new URLSearchParams();
+            params.append("product_id", item.getAttribute("data-product-id"));
+            var variantId = item.getAttribute("data-variant-id");
+            if (variantId) params.append("variant_id", variantId);
+            params.append("quantity", "1");
+            return fetch("/cart/add", { method: "POST", body: params, headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" } })
+              .then(function (response) { if (!response.ok) throw new Error("add-failed"); return response.json(); })
+              .then(function (data) { lastData = data; });
+          });
+        });
+        chain.then(function () {
+          button.textContent = "Eklendi ✓";
+          if (status) {
+            var appliedDiscount = lastData && Number(lastData.discount_total);
+            status.textContent = items.length + " ürün sepete eklendi." + (appliedDiscount > 0
+              ? " Otomatik kampanya uygulandı: ₺" + appliedDiscount.toFixed(2) + " indirim."
+              : " Uygun otomatik kampanyalar ödeme adımında da hesaplanır.");
+          }
+          // cartRuntimeClient.ts'in header sepet rozeti (updateBadge) kendi
+          // kapanışında (IIFE) tanımlı, bu ayrı <script>'ten erişilemiyor —
+          // aynı seçici/mantık burada tekrarlanıyor, aksi halde rozet
+          // ürün gerçekten eklenmiş olsa bile güncel sayıyı göstermiyor.
+          var count = lastData && typeof lastData.item_count === "number" ? lastData.item_count : null;
+          if (count !== null) {
+            document.querySelectorAll('a[aria-label="Sepet"]').forEach(function (a) {
+              var span = a.querySelector("span");
+              if (!span && count > 0) {
+                span = document.createElement("span");
+                span.style.cssText = "position:absolute;top:2px;right:2px;min-width:16px;height:16px;background:#ef4444;color:#fff;border-radius:99px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1;pointer-events:none";
+                a.style.position = a.style.position || "relative";
+                a.appendChild(span);
+              }
+              if (span) { span.textContent = String(count); span.style.display = count > 0 ? "flex" : "none"; }
+            });
+          }
+          setTimeout(function () { button.textContent = original; button.disabled = false; }, 1500);
+        }).catch(function () {
+          button.textContent = original;
+          button.disabled = false;
+          if (status) status.textContent = "Paket sepete eklenemedi. Lütfen tekrar deneyin.";
+        });
+      });
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Paket Oluşturucu",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "Rutin Paketi" },
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Rutininizi Birlikte Alın" },
+    { "type": "textarea", "id": "description", "label": "Açıklama (ops.)", "default": "Sabit paket ürünlerini seçip tek adımda sepetinize ekleyin." },
+    { "type": "text", "id": "button_label", "label": "Buton", "default": "Seçilenleri Sepete Ekle" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [{
+    "type": "item", "name": "Paket Ürünü", "settings": [
+      { "type": "product", "id": "product", "label": "Ürün (arayıp seçin)" },
+      { "type": "text", "id": "variant_id", "label": "Varyant ID (ops., boş bırakılırsa varsayılan varyant eklenir)" },
+      { "type": "text", "id": "badge", "label": "Rozet (ops.)" },
+      { "type": "checkbox", "id": "selected", "label": "Başlangıçta Seçili", "default": true }
+    ]
+  }],
+  "max_blocks": 6,
+  "presets": [{ "name": "Formula Paket Oluşturucu", "blocks": [{ "type": "item" }, { "type": "item" }, { "type": "item" }] }]
+}
+{% endschema %}

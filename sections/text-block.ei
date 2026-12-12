@@ -1,0 +1,29 @@
+<section class="formula-text-block formula-text-block--{{ section.settings.text_align | default: 'center' }}@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-text-block__inner" style="max-width: {{ section.settings.max_width | default: 640 }}px;">
+    {% if section.settings.eyebrow != blank %}<p class="formula-text-block__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    {% if section.settings.title != blank %}<h2 class="formula-text-block__title">{{ section.settings.title | escape }}</h2>{% endif %}
+    {% if section.settings.body != blank %}<div class="formula-text-block__body">{{ section.settings.body }}</div>{% endif %}
+    {% if section.settings.cta_label != blank %}<a class="formula-btn formula-btn--solid" href="{{ section.settings.cta_url | default: '/' | escape }}">{{ section.settings.cta_label | escape }}</a>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Yazı Bloğu",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Üst Etiket (ops.)", "default": "" },
+    { "type": "text", "id": "title", "label": "Başlık (ops.)", "default": "Az bileşen, yüksek standart" },
+    { "type": "richtext", "id": "body", "label": "Gövde Metni", "default": "Cilt bakımını şeffaf ve anlaşılır yapıyoruz. Her ürünün etiketinde ne olduğunu, neden orada olduğunu görürsün." },
+    { "type": "select", "id": "text_align", "label": "Metin Hizası", "default": "center",
+      "options": [
+        { "label": "Sol", "value": "left" },
+        { "label": "Orta", "value": "center" }
+      ]
+    },
+    { "type": "range", "id": "max_width", "label": "Okunabilir Genişlik (px)", "min": 400, "max": 900, "step": 20, "default": 640 },
+    { "type": "text", "id": "cta_label", "label": "Buton Metni (ops.)", "default": "" },
+    { "type": "url", "id": "cta_url", "label": "Buton Bağlantısı (ops.)", "default": "" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "presets": [{ "name": "Formula Yazı Bloğu" }]
+}
+{% endschema %}

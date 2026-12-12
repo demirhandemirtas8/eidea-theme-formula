@@ -1,0 +1,14 @@
+<a class="formula-product-card{% if card_style != blank %} formula-product-card--{{ card_style }}{% endif %}" href="{{ url | default: '#' | escape }}">
+  <div class="formula-product-card__media">
+    {% if image != blank %}
+      {{ image | image_tag: name, '(max-width: 749px) 60vw, 25vw', false, '350,525,700' }}
+    {% else %}
+      <div class="formula-product-card__placeholder" aria-hidden="true"></div>
+    {% endif %}
+    {% if badge != blank %}<span class="formula-badge">{{ badge | escape }}</span>{% endif %}
+  </div>
+  {% if vendor != blank %}<p class="formula-product-card__vendor">{{ vendor | escape }}</p>{% endif %}
+  {% if active_label != blank %}<p class="formula-product-card__active">{{ active_label | escape }}</p>{% endif %}
+  <p class="formula-product-card__name">{{ name | default: "Ürün" | escape }}</p>
+  <p class="formula-product-card__price">{{ price_formatted | default: "—" }}</p>
+</a>

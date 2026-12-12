@@ -1,0 +1,42 @@
+<section class="formula-stats@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  {% if section.settings.title != blank %}<h2 class="formula-stats__title">{{ section.settings.title | escape }}</h2>{% endif %}
+  <div class="formula-stats__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "stat" %}
+        <div class="formula-stat">
+          <p class="formula-stat__number">{{ block.settings.number | default: "10.000+" | escape }}</p>
+          <p class="formula-stat__label">{{ block.settings.label | default: "Mutlu Müşteri" | escape }}</p>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Rakamlarla",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık (ops.)", "default": "" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Rakam",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Rakam", "default": "10.000+" },
+        { "type": "text", "id": "label", "label": "Etiket", "default": "Mutlu Müşteri" }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [{
+    "name": "Formula Rakamlarla",
+    "blocks": [
+      { "type": "stat", "settings": { "number": "10.000+", "label": "Mutlu Müşteri" } },
+      { "type": "stat", "settings": { "number": "%98", "label": "Memnuniyet Oranı" } },
+      { "type": "stat", "settings": { "number": "50+", "label": "Formül" } },
+      { "type": "stat", "settings": { "number": "0", "label": "Hayvan Deneyi" } }
+    ]
+  }]
+}
+{% endschema %}

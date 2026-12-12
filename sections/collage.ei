@@ -1,0 +1,56 @@
+<section class="formula-collage@{revealAnimationClass}@{sectionVisibilityClass}" style="@{sectionSpacingStyle}">
+  <div class="formula-section-head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title | escape }}</h2>{% endif %}
+  </div>
+  <div class="formula-collage__grid">
+    {% for block in section.blocks %}
+      {% if block.type == "item" %}
+        <a class="formula-collage__item formula-collage__item--{{ block.settings.scale | default: 'normal' }}" href="{{ block.settings.url | default: '#' | escape }}">
+          {% if block.settings.image != blank %}
+            {{ block.settings.image | image_tag: block.settings.label, '(max-width: 749px) 45vw, 25vw', false, '450,675,900' }}
+          {% else %}
+            <div class="formula-collage__placeholder" aria-hidden="true"></div>
+          {% endif %}
+          {% if block.settings.label != blank %}<span class="formula-collage__label">{{ block.settings.label | escape }}</span>{% endif %}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Formula Kolaj",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Başlık", "default": "Koleksiyon" },@{revealAnimationSchemaField},@{sectionSpacingSchemaFields}
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Öğe",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Görsel" },
+        { "type": "text", "id": "label", "label": "Etiket (ops.)", "default": "" },
+        { "type": "url", "id": "url", "label": "Bağlantı (ops.)", "default": "" },
+        { "type": "select", "id": "scale", "label": "Boyut", "default": "normal",
+          "options": [
+            { "label": "Normal", "value": "normal" },
+            { "label": "Büyük (2×2)", "value": "large" }
+          ]
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{
+    "name": "Formula Kolaj",
+    "blocks": [
+      { "type": "item", "settings": { "label": "Yeni Sezon", "scale": "large" } },
+      { "type": "item", "settings": { "scale": "normal" } },
+      { "type": "item", "settings": { "scale": "normal" } },
+      { "type": "item", "settings": { "label": "Koleksiyonu Gör", "scale": "normal" } },
+      { "type": "item", "settings": { "scale": "normal" } }
+    ]
+  }]
+}
+{% endschema %}
