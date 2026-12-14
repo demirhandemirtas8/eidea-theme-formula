@@ -154,6 +154,10 @@ const FORMULA_SOCIAL_ICON_CASE =
 // ile çağırır. `price_formatted` ÖNCEDEN hesaplanmış bir string olmalı
 // (render argümanları filtre zinciri DESTEKLEMEZ — ör. `p.price | money`
 // çağıran tarafta `{% assign %}` ile hesaplanmalı, bkz. her iki çağrı yeri).
+// Ürün sözleşmesi (2026-12-14): gerçek bir ürün nesnesi varsa `card_product` verilir — fiyat platform snippet'iyle
+// (ei-price: indirim/çizili fiyat, teklif usulü) ve kampanya etiketiyle basılır; `price_formatted` yalnız elle
+// girilen (ürüne bağlı olmayan) kartlar için kalır. Ad bilinçli `card_product`: render kapsamı dış kapsamı devraldığı
+// için `product` adı ürün sayfasında sayfanın ürününe düşerdi.
 export const FORMULA_PRODUCT_CARD_SNIPPET = `<a class="formula-product-card{% if card_style != blank %} formula-product-card--{{ card_style }}{% endif %}" href="{{ url | default: '#' | escape }}">
   <div class="formula-product-card__media">
     {% if image != blank %}
@@ -166,7 +170,7 @@ export const FORMULA_PRODUCT_CARD_SNIPPET = `<a class="formula-product-card{% if
   {% if vendor != blank %}<p class="formula-product-card__vendor">{{ vendor | escape }}</p>{% endif %}
   {% if active_label != blank %}<p class="formula-product-card__active">{{ active_label | escape }}</p>{% endif %}
   <p class="formula-product-card__name">{{ name | default: "Ürün" | escape }}</p>
-  <p class="formula-product-card__price">{{ price_formatted | default: "—" }}</p>
+  {% if card_product %}<p class="formula-product-card__price">{% render 'ei-price', product: card_product, show_badge: false %}</p>{% render 'ei-promo-label', product: card_product, exclude: 'percent_off,amount_off' %}{% else %}<p class="formula-product-card__price">{{ price_formatted | default: "—" }}</p>{% endif %}
 </a>`;
 
 export const FORMULA_NAV_HEADER = `<section class="formula-nav{% if section.settings.sticky_header %} formula-nav--sticky{% endif %}">
@@ -2876,10 +2880,9 @@ export const FORMULA_RELATED_PRODUCTS = `<section{% if recommendations.performed
   <div class="formula-related__grid">
     {% assign related_card_style = section.settings.card_style | default: 'minimal' %}
     {% for p in recommendations.products %}
-      {% assign related_price = p.price | money %}
       {% if section.settings.show_vendor %}{% assign related_vendor = p.vendor %}{% else %}{% assign related_vendor = "" %}{% endif %}
       {% if p.images.size > 0 %}{% assign related_image = p.images.first %}{% else %}{% assign related_image = "" %}{% endif %}
-      {% render 'product-card', url: p.url, image: related_image, name: p.title, price_formatted: related_price, vendor: related_vendor, card_style: related_card_style %}
+      {% render 'product-card', url: p.url, image: related_image, name: p.title, card_product: p, vendor: related_vendor, card_style: related_card_style %}
     {% endfor %}
   </div>
   {% endif %}
@@ -3210,7 +3213,7 @@ export const FORMULA_SHOPPABLE_IMAGE = `<section class="formula-shoppable-image{
           <div class="formula-shoppable-image__card-body">
             {% if block.settings.badge != blank %}<span class="formula-shoppable-image__card-badge">{{ block.settings.badge | escape }}</span>{% endif %}
             <p class="formula-shoppable-image__card-name">{{ block.settings.product.title | escape }}</p>
-            {% if block.settings.product.price != blank %}<p class="formula-shoppable-image__card-price">{{ block.settings.product.price | money }}</p>{% endif %}
+            {% if block.settings.product.price != blank %}<p class="formula-shoppable-image__card-price">{% render 'ei-price', product: block.settings.product, show_badge: false %}</p>{% endif %}
             <a class="formula-shoppable-image__card-link" href="{{ block.settings.product.url | escape }}">{{ section.settings.product_link_label | default: "Ürünü Gör" | escape }}</a>
           </div>
         </div>
@@ -3313,7 +3316,7 @@ export const FORMULA_BUNDLE_BUILDER = `<section class="formula-bundle${revealAni
           <span class="formula-bundle-card__body">
             {% if block.settings.badge != blank %}<span class="formula-bundle-card__badge">{{ block.settings.badge | escape }}</span>{% endif %}
             {% if block.settings.product.title != blank %}<strong>{{ block.settings.product.title | escape }}</strong>{% endif %}
-            {% if block.settings.product.price != blank %}<span>{{ block.settings.product.price | money }}</span>{% endif %}
+            {% if block.settings.product.price != blank %}<span>{% render 'ei-price', product: block.settings.product, show_badge: false %}</span>{% endif %}
           </span>
         </label>
       {% endif %}
@@ -3434,7 +3437,7 @@ export const FORMULA_SHOPPABLE_VIDEO = `<section class="formula-shoppable-video{
       {% for block in section.blocks %}{% if block.type == "product" and block.settings.product != blank %}
         <article class="formula-video-product" data-video-time="{{ block.settings.time_seconds | default: 0 }}">
           {% if block.settings.product.image != blank %}{{ block.settings.product.image | image_tag: block.settings.product.title, '(max-width: 749px) 40vw, 15vw', false, '120,180,240' }}{% endif %}
-          <div>{% if block.settings.time_label != blank %}{% if shoppable_video_is_embed %}<span class="formula-video-product__time">{{ block.settings.time_label | escape }}</span>{% else %}<button type="button" data-video-seek>{{ block.settings.time_label | escape }}</button>{% endif %}{% endif %}<h3>{{ block.settings.product.title | escape }}</h3>{% if block.settings.product.price != blank %}<p>{{ block.settings.product.price | money }}</p>{% endif %}<a href="{{ block.settings.product.url | escape }}">{{ section.settings.product_link_label | default: "Ürünü Gör →" | escape }}</a></div>
+          <div>{% if block.settings.time_label != blank %}{% if shoppable_video_is_embed %}<span class="formula-video-product__time">{{ block.settings.time_label | escape }}</span>{% else %}<button type="button" data-video-seek>{{ block.settings.time_label | escape }}</button>{% endif %}{% endif %}<h3>{{ block.settings.product.title | escape }}</h3>{% if block.settings.product.price != blank %}<p>{% render 'ei-price', product: block.settings.product, show_badge: false %}</p>{% endif %}<a href="{{ block.settings.product.url | escape }}">{{ section.settings.product_link_label | default: "Ürünü Gör →" | escape }}</a></div>
         </article>
       {% endif %}{% endfor %}
     </div>
